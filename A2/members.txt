@@ -1,4 +1,4 @@
 member1: abhilas1 sharone abhilash sharone.abhilash@mail.utoronto.ca
 member2: ibrah825 Belal Ibrahim bebo.ibrahim@mail.utoronto.ca
-member3: UTORID NAME CONTACT_INFO
+member3: panahman Mani Tousi-Panah mani.tousipanah@mail.utoronto.ca
 member4: UTORID NAME CONTACT_INFO
