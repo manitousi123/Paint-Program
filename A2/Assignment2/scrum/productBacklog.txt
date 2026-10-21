@@ -119,7 +119,7 @@ I WANT   : To be able to select the current line thickness, to be applied
 SO THAT  : 
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : BUG BUG1.001 : UTORID : NotStarted 
+TYPE     : BUG BUG1.001 : ibrah825 : Started
 NAME     : Icons instead of text for drawing mode selection
 PRIORITY : 1
 ESTIMATE : (1 hour, 2 hours, 4 hours, 1 day, 2 days, 4 days)    ACTUAL :
