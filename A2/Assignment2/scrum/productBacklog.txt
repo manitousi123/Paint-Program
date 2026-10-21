@@ -167,7 +167,7 @@ ISSUE    : Squiggles are connected to each other by a straight line. Each drag
            the issue is with the representation of the squiggles in the Model.
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : BUG BUG1.006 : panahman : NotStarted
+TYPE     : BUG BUG1.006 : panahman : Started
 NAME     : Circle drawing is broken
 PRIORITY : 1
 ESTIMATE : 1 hour
