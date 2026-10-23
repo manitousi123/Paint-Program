@@ -1,5 +1,5 @@
 # Fill in, commit and push each day.
-Member name:      email:     utorid:   
+Member name: Mani Tousi-Panah      email: mani.tousipanah@mail.utoronto.ca    utorid: panahman
 
 Oct 16,2026
 	What I did yesterday:
@@ -27,14 +27,14 @@ Oct 20,2026
 	Obstacles I face:
 
 Oct 21,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Nothing
+	What I will do today: Choose bug and create branch for it.
+	Obstacles I face: Nothing much.
 
 Oct 22,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Chose a bug and user story and created a branch for it.
+	What I will do today: Complete BUG1.006.
+	Obstacles I face: Nothing.
 
 Oct 23,2026
 	What I did yesterday:

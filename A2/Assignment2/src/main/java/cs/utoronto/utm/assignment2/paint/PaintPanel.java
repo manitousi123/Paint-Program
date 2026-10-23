@@ -55,12 +55,11 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
 
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_RELEASED)) {
                     if(this.circle!=null){
-                                // Problematic notion of radius and centre!!
-                                double radius = Math.abs(this.circle.getCentre().x-mouseEvent.getX());
-                                this.circle.setRadius(radius);
-                                this.model.addCircle(this.circle);
-                                System.out.println("Added Circle");
-                                this.circle=null;
+                            double dx = mouseEvent.getX() - this.circle.getCentre().x;
+                            double dy = mouseEvent.getY() - this.circle.getCentre().y;
+                            this.circle.setRadius(Math.sqrt(dx * dx + dy * dy));
+                            this.model.addCircle(this.circle);
+                            this.circle=null;
                         }
                 }
 
@@ -98,8 +97,8 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                 for(Circle c: this.model.getCircles()){
                         double x = c.getCentre().x;
                         double y = c.getCentre().y;
-                        double radius = c.getRadius();
-                        g2d.fillOval(x, y, radius, radius);
+                        double r = c.getRadius();
+                        g2d.fillOval(x - r, y - r, 2 * r, 2 * r);
                 }
     }
 }
