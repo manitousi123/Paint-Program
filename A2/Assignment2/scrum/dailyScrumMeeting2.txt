@@ -1,5 +1,5 @@
 # Fill in, commit and push each day.
-Member name:      email:     utorid:   
+Member name: sharone abhilash     email: sharone.abhilash@mail.utoronto.ca    utorid: abhilas1
 
 Oct 16,2026
 	What I did yesterday:
@@ -28,13 +28,13 @@ Oct 20,2026
 
 Oct 21,2026
 	What I did yesterday:
-	What I will do today:
+	What I will do today: Created branch and divided up the work.
 	Obstacles I face:
 
 Oct 22,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Created the branches for my BUG and US
+	What I will do today: Fixed BUG1.005! and also US3 for rectangle. We can draw rectangles now.
+	Obstacles I face: there is a merge conflict that I had to resolve
 
 Oct 23,2026
 	What I did yesterday:
