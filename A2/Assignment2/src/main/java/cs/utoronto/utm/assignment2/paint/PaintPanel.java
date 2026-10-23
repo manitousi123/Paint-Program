@@ -13,7 +13,7 @@ import java.util.Observer;
 public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Observer {
     private String mode="Circle";
     private PaintModel model;
-
+    private Rectangle rectangle;
     public Circle circle; // This is VERY UGLY, should somehow fix this!!
 
     public PaintPanel(PaintModel model) {
@@ -64,7 +64,25 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                 }
 
                 break;
-            case "Rectangle": break;
+            case "Rectangle":
+                if(mouseEventType.equals(MouseEvent.MOUSE_PRESSED)) {
+                    System.out.println("Started Rectangle");
+                    Point c = new Point(mouseEvent.getX(), mouseEvent.getY());
+                    this.rectangle = new Rectangle(c, c);
+                } else if (mouseEventType.equals(MouseEvent.MOUSE_DRAGGED)) {
+
+                } else if (mouseEventType.equals(MouseEvent.MOUSE_MOVED)) {
+
+                } else if (mouseEventType.equals(MouseEvent.MOUSE_RELEASED)) {
+                    if (this.rectangle != null){
+                        Point c = new Point(mouseEvent.getX(), mouseEvent.getY());
+                        this.rectangle.setC2(c);
+                        this.model.addRectangle(this.rectangle);
+                        this.rectangle = null;
+
+                    }
+                }
+                    break;
             case "Square": break;
             case "Squiggle":
                 if (mouseEventType.equals(MouseEvent.MOUSE_DRAGGED)) {
@@ -107,5 +125,27 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                         double r = c.getRadius();
                         g2d.fillOval(x - r, y - r, 2 * r, 2 * r);
                 }
+
+                // Drawing REctangles
+                ArrayList<Rectangle> rectangles = this.model.getRectangles();
+                g2d.setFill(Color.PURPLE);
+                for(Rectangle r: rectangles){
+                    double x = r.getC1().x;
+                    double y = r.getC1().y;
+                    double w = r.getC2().x - r.getC1().x;
+                    double h = r.getC2().y - r.getC1().y;
+                    // We want to make sure to keep the heights and widths postive!
+                    if (w < 0) {
+                        x = r.getC2().x;
+                        w = -w;
+                    }
+                    if (h < 0) {
+                        y = r.getC2().y;
+                        h = -h;
+                    }
+                    g2d.fillRect(x,y,w,h);
+                }
+
+
     }
 }
