@@ -25,7 +25,7 @@ ISSUE    : Currently, you can't tell which mode "Circle", "Rectangle", ...
 TYPE     : BUG BUG1.005 : abhilas1 : Started
 NAME     : Squiggle is broken
 PRIORITY : 1
-ESTIMATE : (1 hour, 2 hours, 4 hours, 1 day, 2 days, 4 days)    ACTUAL :
+ESTIMATE : 2 hours    ACTUAL : 2 hours
 ISSUE    : Squiggles are connected to each other by a straight line. Each drag
                    of the mouse should be a separate squiggle. Possibly
            the issue is with the representation of the squiggles in the Model.

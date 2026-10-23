@@ -50,7 +50,7 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                      Point centre = new Point(mouseEvent.getX(), mouseEvent.getY());
                         this.circle=new Circle(centre, 0);
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_DRAGGED)) {
-                    if(this.circle!=null) {
+                    if (this.circle != null) {
                         double dx = mouseEvent.getX() - this.circle.getCentre().x;
                         double dy = mouseEvent.getY() - this.circle.getCentre().y;
                         this.circle.setRadius(Math.hypot(dx, dy));
@@ -75,6 +75,10 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                 if (mouseEventType.equals(MouseEvent.MOUSE_DRAGGED)) {
                     this.model.addPoint(new Point(mouseEvent.getX(), mouseEvent.getY()));
                 }
+                // each mouse press stars a new squiggle!
+                if (mouseEventType.equals(MouseEvent.MOUSE_PRESSED)) {
+                    this.model.toSquiggle();
+                }
                 break;
             case "Polyline": break;
             default: break;
@@ -82,7 +86,6 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
     }
     @Override
     public void update(Observable o, Object arg) {
-        // must keep the o and arg params due to the implementation of the Observer interface.
         redraw();
     }
 
@@ -92,31 +95,32 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
 
         // Draw Lines
         ArrayList<Point> points = this.model.getPoints();
-
         g2d.setFill(Color.RED);
-        for(int i=0;i<points.size()-1; i++){
-            Point p1=points.get(i);
-            Point p2=points.get(i+1);
-            g2d.strokeLine(p1.x,p1.y,p2.x,p2.y);
+        for (int i = 0; i < points.size() - 1; i++) {
+            Point p1 = points.get(i);
+            Point p2 = points.get(i + 1);
+            // skipping points including null cause new squiggle
+            if (p1 != null && p2 != null) {
+                g2d.strokeLine(p1.x, p1.y, p2.x, p2.y);
+            }
         }
 
         // Draw Circles
-        ArrayList<Circle> circles = this.model.getCircles();
-
         g2d.setFill(Color.GREEN);
-        for(Circle c: this.model.getCircles()){
+        for (Circle c : this.model.getCircles()) {
             double x = c.getCentre().x;
             double y = c.getCentre().y;
             double r = c.getRadius();
             g2d.fillOval(x - r, y - r, 2 * r, 2 * r);
         }
 
-        if (this.circle!=null) {
+        // Preview of the circle currently being dragged
+        if (this.circle != null) {
             double r = this.circle.getRadius();
             g2d.setStroke(Color.BLACK);
-            g2d.strokeOval(this.circle.getCentre().x - r, this.circle.getCentre().y - r, r * 2, r * 2);
+            g2d.strokeOval(this.circle.getCentre().x - r,
+                    this.circle.getCentre().y - r, 2 * r, 2 * r);
         }
-
 
     }
 }
