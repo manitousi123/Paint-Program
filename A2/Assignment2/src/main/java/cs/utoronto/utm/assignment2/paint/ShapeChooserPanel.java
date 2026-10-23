@@ -16,6 +16,13 @@ public class ShapeChooserPanel extends GridPane implements EventHandler<ActionEv
         private static final double ICON_WIDTH = 48;
         private static final double ICON_HEIGHT = 32;
         private static final double ICON_LINE_WIDTH = 2;
+        private static final String NORMAL_STYLE =        //lines 19 - 25 bug 2 additions
+                "-fx-border-color: transparent; -fx-border-width: 2;";
+
+        private static final String SELECTED_STYLE =
+                "-fx-border-color: black; -fx-border-width: 2;";
+
+        private Button selectedButton = null;
 
         public ShapeChooserPanel(View view) {
 
@@ -37,6 +44,12 @@ public class ShapeChooserPanel extends GridPane implements EventHandler<ActionEv
                         this.add(button, 0, row);
                         row++;
                         button.setOnAction(this);
+
+                        button.setStyle(NORMAL_STYLE); // line 41 - 45 changes
+
+                        if (label.equals("Circle")) {
+                                selectButton(button);
+                        }
                 }
         }
         /** New method. Builds a separate icon node for one drawing mode. */
@@ -85,10 +98,20 @@ public class ShapeChooserPanel extends GridPane implements EventHandler<ActionEv
 
                 return icon;
         }
+        /** Highlights the selected tool and clears the previous selection. */
+        private void selectButton(Button button) {
+                if (this.selectedButton != null) {
+                        this.selectedButton.setStyle(NORMAL_STYLE);
+                }
+
+                this.selectedButton = button;
+                this.selectedButton.setStyle(SELECTED_STYLE);
+        }
         @Override
         public void handle(ActionEvent event) {
                 String command = ((Button) event.getSource()).getId(); // change 1 .getText(); to .getId();
                 view.setMode(command);
+                selectButton((Button) event.getSource()); // changge 1 bug 2
                 System.out.println(command);
         }
 }
