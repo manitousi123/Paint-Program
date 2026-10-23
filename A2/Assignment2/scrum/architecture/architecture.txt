@@ -47,3 +47,17 @@ DESIGN PATTERNS USED
 	... (any others you find useful) ...
 
 OTHER ARCHITECTURE DISCUSSIONS
+
+Sprint 1 notes
+
+The existing MVC structure and Observer/Observable pattern were retained.
+PaintModel stores completed drawings and notifies PaintPanel to redraw.
+
+ShapeChooserPanel uses button IDs for modes, icons for tool selection,
+and a persistent border to indicate the selected tool.
+
+PaintPanel keeps previews temporary and saves completed shapes on release.
+Rectangle feedback updates the second corner during dragging and uses the
+same geometry and purple fill as the completed rectangle.
+
+Adding a shape requires a mode, mouse handling, model storage, and rendering.

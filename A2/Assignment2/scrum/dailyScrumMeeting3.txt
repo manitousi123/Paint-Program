@@ -1,5 +1,5 @@
 # Fill in, commit and push each day.
-Member name:      email:     utorid:   
+Member name: Belal Ibrahim    email: bebo.ibrahim@mail.utoronto.ca    utorid: ibrah825
 
 Oct 16,2026
 	What I did yesterday:
@@ -32,9 +32,9 @@ Oct 21,2026
 	Obstacles I face:
 
 Oct 22,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Added my contact info and claimed BUG1.001.
+	What I will do today: Complete BUG1.001, BUG1.002, and US1.004; merge and finish documentation.
+	Obstacles I face: Needed US1.003 for rectangle feedback and had to separate my bug branches. Both resolved.
 
 Oct 23,2026
 	What I did yesterday:
