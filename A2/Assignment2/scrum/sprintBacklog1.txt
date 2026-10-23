@@ -41,11 +41,11 @@ ISSUE    : The first click should specify the center of the circle, with
            implementation.
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : USER STORY US1.002 : panahman : started
+TYPE     : USER STORY US1.002 : panahman : FINISHED
 NAME     : Draw Circle Feedback
 PRIORITY : 2
-ESTIMATE : (1 hour, 2 hours, 4 hours, 1 day, 2 days, 4 days)
-ACTUAL :
+ESTIMATE : 2 hours
+ACTUAL   : 1 hour
 AS A     : user
 I WANT   : As a user is specifying a Circle, during the drag, a 'current'
            circle should be on display. As the user drags, the 'current'

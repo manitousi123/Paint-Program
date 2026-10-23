@@ -50,7 +50,12 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                      Point centre = new Point(mouseEvent.getX(), mouseEvent.getY());
                         this.circle=new Circle(centre, 0);
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_DRAGGED)) {
-
+                    if(this.circle!=null) {
+                        double dx = mouseEvent.getX() - this.circle.getCentre().x;
+                        double dy = mouseEvent.getY() - this.circle.getCentre().y;
+                        this.circle.setRadius(Math.hypot(dx, dy));
+                        this.redraw();
+                    }
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_MOVED)) {
 
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_RELEASED)) {
@@ -77,28 +82,41 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
     }
     @Override
     public void update(Observable o, Object arg) {
+        // must keep the o and arg params due to the implementation of the Observer interface.
+        redraw();
+    }
 
-                GraphicsContext g2d = this.getGraphicsContext2D();
-                g2d.clearRect(0, 0, this.getWidth(), this.getHeight());
-                // Draw Lines
-                ArrayList<Point> points = this.model.getPoints();
+    private void redraw(){
+        GraphicsContext g2d = this.getGraphicsContext2D();
+        g2d.clearRect(0, 0, this.getWidth(), this.getHeight());
 
-                g2d.setFill(Color.RED);
-                for(int i=0;i<points.size()-1; i++){
-                        Point p1=points.get(i);
-                        Point p2=points.get(i+1);
-                        g2d.strokeLine(p1.x,p1.y,p2.x,p2.y);
-                }
+        // Draw Lines
+        ArrayList<Point> points = this.model.getPoints();
 
-                // Draw Circles
-                ArrayList<Circle> circles = this.model.getCircles();
+        g2d.setFill(Color.RED);
+        for(int i=0;i<points.size()-1; i++){
+            Point p1=points.get(i);
+            Point p2=points.get(i+1);
+            g2d.strokeLine(p1.x,p1.y,p2.x,p2.y);
+        }
 
-                g2d.setFill(Color.GREEN);
-                for(Circle c: this.model.getCircles()){
-                        double x = c.getCentre().x;
-                        double y = c.getCentre().y;
-                        double r = c.getRadius();
-                        g2d.fillOval(x - r, y - r, 2 * r, 2 * r);
-                }
+        // Draw Circles
+        ArrayList<Circle> circles = this.model.getCircles();
+
+        g2d.setFill(Color.GREEN);
+        for(Circle c: this.model.getCircles()){
+            double x = c.getCentre().x;
+            double y = c.getCentre().y;
+            double r = c.getRadius();
+            g2d.fillOval(x - r, y - r, 2 * r, 2 * r);
+        }
+
+        if (this.circle!=null) {
+            double r = this.circle.getRadius();
+            g2d.setStroke(Color.BLACK);
+            g2d.strokeOval(this.circle.getCentre().x - r, this.circle.getCentre().y - r, r * 2, r * 2);
+        }
+
+
     }
 }

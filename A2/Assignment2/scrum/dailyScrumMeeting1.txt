@@ -33,7 +33,7 @@ Oct 21,2026
 
 Oct 22,2026
 	What I did yesterday: Chose a bug and user story and created a branch for it.
-	What I will do today: Complete BUG1.006.
+	What I will do today: Complete BUG1.006 and US1.002.
 	Obstacles I face: Nothing.
 
 Oct 23,2026
