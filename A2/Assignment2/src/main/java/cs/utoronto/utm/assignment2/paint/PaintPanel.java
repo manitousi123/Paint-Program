@@ -32,6 +32,8 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
      */
     public void setMode(String mode){
         this.mode=mode;
+        this.rectangle = null;//new
+        this.redraw();//new
         System.out.println(this.mode);
     }
 
@@ -74,8 +76,13 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                     System.out.println("Started Rectangle");
                     Point c = new Point(mouseEvent.getX(), mouseEvent.getY());
                     this.rectangle = new Rectangle(c, c);
+                    this.redraw(); // new
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_DRAGGED)) {
-
+                    if (this.rectangle != null) { //new line 81-85
+                        Point c = new Point(mouseEvent.getX(), mouseEvent.getY());
+                        this.rectangle.setC2(c);
+                        this.redraw();
+                    }
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_MOVED)) {
 
                 } else if (mouseEventType.equals(MouseEvent.MOUSE_RELEASED)) {
@@ -84,7 +91,7 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                         this.rectangle.setC2(c);
                         this.model.addRectangle(this.rectangle);
                         this.rectangle = null;
-
+                        this.redraw(); //new
                     }
                 }
                     break;
@@ -158,6 +165,19 @@ public class PaintPanel extends Canvas implements EventHandler<MouseEvent>, Obse
                 h = -h;
             }
             g2d.fillRect(x, y, w, h);
+        }
+        // Display the rectangle currently being dragged. New addition
+        if (this.rectangle != null) {
+            Point c1 = this.rectangle.getC1();
+            Point c2 = this.rectangle.getC2();
+
+            double x = Math.min(c1.x, c2.x);
+            double y = Math.min(c1.y, c2.y);
+            double width = Math.abs(c2.x - c1.x);
+            double height = Math.abs(c2.y - c1.y);
+
+            g2d.setFill(Color.PURPLE);
+            g2d.fillRect(x, y, width, height);
         }
     }
 }
