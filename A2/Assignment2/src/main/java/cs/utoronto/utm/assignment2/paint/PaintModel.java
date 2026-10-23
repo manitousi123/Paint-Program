@@ -7,15 +7,21 @@ public class PaintModel extends Observable {
         private ArrayList<Point> points=new ArrayList<Point>();
         private ArrayList<Circle> circles=new ArrayList<Circle>();
 
+        /**
+         * toSquiggle starts a squiggle by adding null to list of points
+         * New squiggle now is not connecting to prev one by straight line!
+         */
+        public void toSquiggle()
+        {
+                this.points.add(null);
+        }
 
         public void addPoint(Point p){
                 this.points.add(p);
                 this.setChanged();
                 this.notifyObservers();
         }
-        public ArrayList<Point> getPoints(){
-                return points;
-        }
+        public ArrayList<Point> getPoints(){return points;}
 
         public void addCircle(Circle c){
                 this.circles.add(c);
