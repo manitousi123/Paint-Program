@@ -1,58 +1,77 @@
 package cs.utoronto.utm.assignment2.paint;
+
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.layout.GridPane;
-import javafx.scene.canvas.Canvas; //new javafx imports line 6-9
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
-/** Displays drawing-tool icons and sends the chosen mode to the view. */
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-public class ShapeChooserPanel extends GridPane implements EventHandler<ActionEvent> {
+/**
+ * Displays tool icons and associates each button with a drawing strategy.
+ */
+public class ShapeChooserPanel extends GridPane
+        implements EventHandler<ActionEvent> {
 
-        private View view;
-        private static final double BUTTON_MIN_WIDTH = 100; //lines 15-18 new additions
+        private final View view;
+
+        private static final double BUTTON_MIN_WIDTH = 100;
         private static final double ICON_WIDTH = 48;
         private static final double ICON_HEIGHT = 32;
         private static final double ICON_LINE_WIDTH = 2;
-        private static final String NORMAL_STYLE =        //lines 19 - 25 bug 2 additions
+
+        private static final String NORMAL_STYLE =
                 "-fx-border-color: transparent; -fx-border-width: 2;";
 
         private static final String SELECTED_STYLE =
                 "-fx-border-color: black; -fx-border-width: 2;";
 
-        private Button selectedButton = null;
+        private Button selectedButton;
 
         public ShapeChooserPanel(View view) {
-
                 this.view = view;
 
-                String[] buttonLabels = { "Circle", "Rectangle", "Square", "Squiggle", "Polyline" };
+                PaintModel model = view.getPaintModel();
+
+                Map<String, DrawingTool> tools = new LinkedHashMap<>();
+                tools.put("Circle", new CircleTool(model));
+                tools.put("Rectangle", new RectangleTool(model));
+                tools.put("Square", new DrawingTool() {});
+                tools.put("Squiggle", new SquiggleTool(model));
+                tools.put("Polyline", new DrawingTool() {});
 
                 int row = 0;
-                for (String label : buttonLabels) {
-//                        Button button = new Button(label); commented out what was there previously
-//                        button.setMinWidth(100); lines 21 - 28 are new additions
+
+                for (Map.Entry<String, DrawingTool> entry : tools.entrySet()) {
+                        String label = entry.getKey();
+
                         Button button = new Button();
                         button.setGraphic(createIcon(label));
                         button.setMinWidth(BUTTON_MIN_WIDTH);
-
-// Preserve the mode name independently of its visible icon.
                         button.setId(label);
                         button.setAccessibleText(label);
-                        this.add(button, 0, row);
-                        row++;
-                        button.setOnAction(this);
 
-                        button.setStyle(NORMAL_STYLE); // line 41 - 45 changes
+                        // Associate the button with its drawing strategy.
+                        button.setUserData(entry.getValue());
+
+                        button.setStyle(NORMAL_STYLE);
+                        button.setOnAction(this);
+                        this.add(button, 0, row++);
 
                         if (label.equals("Circle")) {
+                                view.setTool(entry.getValue());
                                 selectButton(button);
                         }
                 }
         }
-        /** New method. Builds a separate icon node for one drawing mode. */
+
+        /**
+         * Builds the visual icon for a tool button.
+         */
         private Canvas createIcon(String mode) {
                 Canvas icon = new Canvas(ICON_WIDTH, ICON_HEIGHT);
                 GraphicsContext graphics = icon.getGraphicsContext2D();
@@ -60,7 +79,6 @@ public class ShapeChooserPanel extends GridPane implements EventHandler<ActionEv
                 graphics.setStroke(Color.BLACK);
                 graphics.setLineWidth(ICON_LINE_WIDTH);
 
-                // Coordinates describe each symbol inside the 48-by-32 icon.
                 switch (mode) {
                         case "Circle":
                                 graphics.strokeOval(12, 4, 24, 24);
@@ -84,8 +102,8 @@ public class ShapeChooserPanel extends GridPane implements EventHandler<ActionEv
 
                         case "Polyline":
                                 graphics.strokePolyline(
-                                        new double[] {4, 16, 29, 44},
-                                        new double[] {25, 6, 25, 8},
+                                        new double[]{4, 16, 29, 44},
+                                        new double[]{25, 6, 25, 8},
                                         4
                                 );
                                 break;
@@ -98,22 +116,24 @@ public class ShapeChooserPanel extends GridPane implements EventHandler<ActionEv
 
                 return icon;
         }
-        /** Highlights the selected tool and clears the previous selection. */
+
+        /**
+         * Highlights the current button and clears the previous highlight.
+         */
         private void selectButton(Button button) {
-                if (this.selectedButton != null) {
-                        this.selectedButton.setStyle(NORMAL_STYLE);
+                if (selectedButton != null) {
+                        selectedButton.setStyle(NORMAL_STYLE);
                 }
 
-                this.selectedButton = button;
-                this.selectedButton.setStyle(SELECTED_STYLE);
+                selectedButton = button;
+                selectedButton.setStyle(SELECTED_STYLE);
         }
+
         @Override
         public void handle(ActionEvent event) {
-                String command = ((Button) event.getSource()).getId(); // change 1 .getText(); to .getId();
-                view.setMode(command);
-                selectButton((Button) event.getSource()); // changge 1 bug 2
-                System.out.println(command);
+                Button button = (Button) event.getSource();
+
+                view.setTool((DrawingTool) button.getUserData());
+                selectButton(button);
         }
 }
-
-
