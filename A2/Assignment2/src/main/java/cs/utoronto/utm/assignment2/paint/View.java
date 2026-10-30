@@ -38,8 +38,11 @@ public class View implements EventHandler<ActionEvent> {
         }
 
         // ugly way to do this?
-        public void setMode(String mode){
-            this.paintPanel.setMode(mode);
+        /**
+         * Passes the selected drawing strategy to the drawing surface.
+         */
+        public void setTool(DrawingTool tool) {
+                this.paintPanel.setTool(tool);
         }
         private MenuBar createMenuBar() {
 

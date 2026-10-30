@@ -58,18 +58,19 @@ Oct 26,2026
 
 Oct 27,2026
 	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I will do today: Discuss with the team what we are each doing.
+	Obstacles I face: N/A
 
 Oct 28,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Discuss with the team what we are each doing.
+	What I will do today: First read through to understand the task.
+	Obstacles I face: N/A
 
 Oct 29,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: First read through to understand the task
+	What I will do today:Implemented BUG2.003 using DrawingTool strategies, updated PaintPanel, ShapeChooserPanel
+	 and View, and checked the existing circle, rectangle and squiggle features.
+	Obstacles I face: It was a lot of work to understand what to do and very complex.
 
 Oct 30,2026
 	What I did yesterday:
