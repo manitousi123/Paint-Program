@@ -41,6 +41,7 @@ public class ShapeChooserPanel extends GridPane
                 tools.put("Circle", new CircleTool(model));
                 tools.put("Rectangle", new RectangleTool(model));
                 tools.put("Square", new SquareTool(model));
+                tools.put("Triangle",  new TriangleTool(model));
                 tools.put("Squiggle", new SquiggleTool(model));
                 tools.put("Polyline", new DrawingTool() {});
 
@@ -90,6 +91,14 @@ public class ShapeChooserPanel extends GridPane
 
                         case "Square":
                                 graphics.strokeRect(12, 4, 24, 24);
+                                break;
+
+                        case "Triangle":
+                                graphics.strokePolygon(
+                                        new double[]{24, 36, 12},
+                                        new double[]{4, 28, 28},
+                                        3
+                                );
                                 break;
 
                         case "Squiggle":

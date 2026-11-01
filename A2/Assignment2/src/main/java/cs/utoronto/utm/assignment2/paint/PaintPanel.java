@@ -122,6 +122,13 @@ public class PaintPanel extends Canvas implements Observer {
                     );
                 }
 
+                // Draw completed triangles.
+                graphics.setFill(Color.ORANGE);
+
+                for (Triangle triangle : model.getTriangles()) {
+                    graphics.fillPolygon(triangle.getXPoints(), triangle.getYPoints(), 3);
+                }
+
                 // Let the selected tool render its temporary preview.
                 graphics.save();
                 tool.drawPreview(graphics);
