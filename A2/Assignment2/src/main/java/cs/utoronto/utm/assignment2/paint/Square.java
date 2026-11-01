@@ -1,0 +1,39 @@
+package cs.utoronto.utm.assignment2.paint;
+
+
+public class Square {
+    private Point c1;
+    private Point c2;
+
+    public Square(Point c1, Point c2) {
+        this.c1 = c1;
+        this.c2 = c2;
+    }
+
+    public Point getC1() {
+        return this.c1;
+    }
+
+    public Point getC2() {
+        return this.c2;
+    }
+
+    public void setC2(Point c2) {
+        this.c2 = c2;
+    }
+
+    /** Side length: the smaller of the horizontal and vertical drag distances. */
+    public double getSide() {
+        return Math.min(Math.abs(c2.x - c1.x), Math.abs(c2.y - c1.y));
+    }
+
+    /** Left edge; flips to the left of c1 when dragging left. */
+    public double getX() {
+        return c2.x >= c1.x ? c1.x : c1.x - getSide();
+    }
+
+    /** Top edge; flips above c1 when dragging up. */
+    public double getY() {
+        return c2.y >= c1.y ? c1.y : c1.y - getSide();
+    }
+}

@@ -40,7 +40,7 @@ public class ShapeChooserPanel extends GridPane
                 Map<String, DrawingTool> tools = new LinkedHashMap<>();
                 tools.put("Circle", new CircleTool(model));
                 tools.put("Rectangle", new RectangleTool(model));
-                tools.put("Square", new DrawingTool() {});
+                tools.put("Square", new SquareTool(model));
                 tools.put("Squiggle", new SquiggleTool(model));
                 tools.put("Polyline", new DrawingTool() {});
 

@@ -110,6 +110,18 @@ public class PaintPanel extends Canvas implements Observer {
                         );
                 }
 
+                // Draw completed squares.
+                graphics.setFill(Color.BLUE);
+
+                for (Square square : model.getSquares()) {
+                    graphics.fillRect(
+                            square.getX(),
+                            square.getY(),
+                            square.getSide(),
+                            square.getSide()
+                    );
+                }
+
                 // Let the selected tool render its temporary preview.
                 graphics.save();
                 tool.drawPreview(graphics);
