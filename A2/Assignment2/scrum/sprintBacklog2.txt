@@ -6,7 +6,7 @@
 # Sprint 2 Backlog UserStories go below
 
 --------------------------------------------------------------------------
-TYPE     : USER STORY US2.001 : panahman : Started
+TYPE     : USER STORY US2.001 : panahman : complete
 NAME     : Square and Triangle strategies
 PRIORITY : 3
 ESTIMATE : 2 hours

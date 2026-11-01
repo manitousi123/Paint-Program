@@ -39,17 +39,6 @@ I WANT   : To be able to select the current drawing color, to be applied
 SO THAT  :
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : USER STORY US2.001 : panahman : Started
-NAME     : Square and Triangle strategies
-PRIORITY : 3
-ESTIMATE : 2 hours
-ACTUAL :
-AS A     : user
-I WANT   : Square and Triangle painting strategies.
-SO THAT  : I can use the square strategy and a triangle
-           strategy to paint in the paint program.
---------------------------------------------------------------------------
---------------------------------------------------------------------------
 TYPE     : USER STORY US?.006 : UTORID : NotStarted 
 NAME     : Fill style selector
 PRIORITY : 3
@@ -201,6 +190,17 @@ I WANT   : As a user is specifying a Circle, during the drag, a 'current'
            the current dragged mouse position.
 SO THAT  : I can see the circle I am about to build on release of the mouse
            button.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+TYPE     : USER STORY US2.001 : panahman : complete
+NAME     : Square and Triangle strategies
+PRIORITY : 3
+ESTIMATE : 2 hours
+ACTUAL :
+AS A     : user
+I WANT   : Square and Triangle painting strategies.
+SO THAT  : I can use the square strategy and a triangle
+           strategy to paint in the paint program.
 --------------------------------------------------------------------------
 # OMITTED USER STORIES/BUGS BELOW   ###########################################
 

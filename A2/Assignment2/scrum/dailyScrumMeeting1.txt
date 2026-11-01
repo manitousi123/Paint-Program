@@ -82,9 +82,9 @@ Oct 31,2026
 	Obstacles I face:
 
 Nov 1,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Discussed new changes from group member
+	What I will do today: Implement square and Triangle user stories
+	Obstacles I face: getting the shape to stay after placing one, this issue was fixed.
 
 Nov 2,2026
 	What I did yesterday:
