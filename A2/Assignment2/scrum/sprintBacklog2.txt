@@ -4,3 +4,15 @@
 
 # Sprint 2 Oct 23-Oct 29, 2026
 # Sprint 2 Backlog UserStories go below
+
+--------------------------------------------------------------------------
+TYPE     : USER STORY US2.001 : panahman : Started
+NAME     : Square and Triangle strategies
+PRIORITY : 3
+ESTIMATE : 2 hours
+ACTUAL :
+AS A     : user
+I WANT   : Square and Triangle painting strategies.
+SO THAT  : I can use the square strategy and a triangle
+           strategy to paint in the paint program.
+--------------------------------------------------------------------------
