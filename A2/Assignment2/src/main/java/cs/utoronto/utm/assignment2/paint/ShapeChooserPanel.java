@@ -44,6 +44,7 @@ public class ShapeChooserPanel extends GridPane
                 tools.put("Triangle",  new TriangleTool(model));
                 tools.put("Squiggle", new SquiggleTool(model));
                 tools.put("Polyline", new DrawingTool() {});
+                tools.put("Oval", new OvalTool(model));
 
                 int row = 0;
 
@@ -107,6 +108,11 @@ public class ShapeChooserPanel extends GridPane
                                 graphics.bezierCurveTo(12, 2, 20, 2, 24, 16);
                                 graphics.bezierCurveTo(28, 30, 36, 30, 44, 10);
                                 graphics.stroke();
+                                break;
+
+                        case "Oval":
+                                // same height and w and pos from rect
+                                graphics.strokeOval(5,6,38,20);
                                 break;
 
                         case "Polyline":

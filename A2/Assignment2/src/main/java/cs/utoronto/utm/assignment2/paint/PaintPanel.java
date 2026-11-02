@@ -129,6 +129,21 @@ public class PaintPanel extends Canvas implements Observer {
                     graphics.fillPolygon(triangle.getXPoints(), triangle.getYPoints(), 3);
                 }
 
+                // Draw cp,pleted ovals
+                graphics.setFill(Color.MAGENTA);
+                for (Oval oval : model.getOvals())
+                {
+                        Point c1 = oval.getC1();
+                        Point c2 = oval.getC2();
+                        graphics.fillOval(
+                                Math.min(c1.x, c2.x),
+                                Math.min(c1.y, c2.y),
+                                Math.abs(c2.x - c1.x),
+                                Math.abs(c2.y - c1.y)
+                        );
+
+                }
+
                 // Let the selected tool render its temporary preview.
                 graphics.save();
                 tool.drawPreview(graphics);
