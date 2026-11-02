@@ -108,7 +108,15 @@ ISSUE    : Having a list of different types of drawable things in the
            Consider some design patterns, or change of responsibility
            here.
 --------------------------------------------------------------------------
-
+TYPE     : USER STORY US2.002 : abhilas1 : Started
+NAME     : Oval
+PRIORITY : 3
+ESTIMATE : 6 hours  ACTUAL :
+AS A     : user
+I WANT   : To paint an Oval. Click a corner of bounding box, drag,
+           and release at other corner (rectangle)
+SO THAT  : I can add ovals to the program.
+--------------------------------------------------------------------------
 
 
 # COMPLETED USER STORIES/BUGS BELOW ###########################################

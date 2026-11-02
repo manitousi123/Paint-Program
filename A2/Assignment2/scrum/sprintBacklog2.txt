@@ -16,3 +16,12 @@ I WANT   : Square and Triangle painting strategies.
 SO THAT  : I can use the square strategy and a triangle
            strategy to paint in the paint program.
 --------------------------------------------------------------------------
+TYPE     : USER STORY US2.002 : abhilas1 : Started
+NAME     : Oval
+PRIORITY : 3
+ESTIMATE : 6 hours  ACTUAL :
+AS A     : user
+I WANT   : To paint an Oval. Click a corner of bounding box, drag,
+           and release at other corner (rectangle)
+SO THAT  : We add add ovals to the program.
+--------------------------------------------------------------------------
