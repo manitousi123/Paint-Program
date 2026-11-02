@@ -9,6 +9,7 @@ public class PaintModel extends Observable {
         private ArrayList<Rectangle> rectangles = new ArrayList<Rectangle>();
         private ArrayList<Square> squares = new ArrayList<Square>();
         private ArrayList<Triangle> triangles = new ArrayList<Triangle>();
+        private ArrayList<Oval> ovals = new ArrayList<Oval>();
 
         /**
          * toSquiggle starts a squiggle by adding null to list of points
@@ -70,4 +71,13 @@ public class PaintModel extends Observable {
         public ArrayList<Triangle> getTriangles() {
             return triangles;
         }
+
+        public void addOval(Oval o)
+        {
+                this.ovals.add(o);
+                this.setChanged();
+                this.notifyObservers();
+        }
+
+        public ArrayList<Oval> getOvals() { return ovals;}
 }
