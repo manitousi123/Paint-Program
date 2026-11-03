@@ -22,16 +22,16 @@ ISSUE    : Currently, you can't tell which mode "Circle", "Rectangle", ...
            to highlight the currently selected mode?
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : BUG BUG1.005 : abhilas1 : Started
+TYPE     : BUG BUG1.005 : abhilas1 : Complete
 NAME     : Squiggle is broken
 PRIORITY : 1
-ESTIMATE : 2 hours    ACTUAL : 2 hours
+ESTIMATE : 2 hours    ACTUAL : 2.5 hours
 ISSUE    : Squiggles are connected to each other by a straight line. Each drag
                    of the mouse should be a separate squiggle. Possibly
            the issue is with the representation of the squiggles in the Model.
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : BUG BUG1.006 : panahman : FINISHED
+TYPE     : BUG BUG1.006 : panahman : Complete
 NAME     : Circle drawing is broken
 PRIORITY : 1
 ESTIMATE : 1 hour
@@ -41,7 +41,7 @@ ISSUE    : The first click should specify the center of the circle, with
            implementation.
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : USER STORY US1.002 : panahman : FINISHED
+TYPE     : USER STORY US1.002 : panahman : Complete
 NAME     : Draw Circle Feedback
 PRIORITY : 2
 ESTIMATE : 2 hours
@@ -56,7 +56,7 @@ SO THAT  : I can see the circle I am about to build on release of the mouse
            button.
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : USER STORY US1.003 : abhilas1 : Started
+TYPE     : USER STORY US1.003 : abhilas1 : Complete
 NAME     : Draw Rectangle
 PRIORITY : 2
 ESTIMATE :  2 hours    ACTUAL : 2 hours
