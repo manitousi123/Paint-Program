@@ -2,34 +2,34 @@
 Member name: Belal Ibrahim    email: bebo.ibrahim@mail.utoronto.ca    utorid: ibrah825
 
 Oct 16,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: Discuss with team members and greet them.
+	Obstacles I face: N/A
 
 Oct 17,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 18,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 19,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 20,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 21,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 22,2026
 	What I did yesterday: Added my contact info and claimed BUG1.001.
@@ -37,27 +37,27 @@ Oct 22,2026
 	Obstacles I face: Needed US1.003 for rectangle feedback and had to separate my bug branches. Both resolved.
 
 Oct 23,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 24,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 25,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 26,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Oct 27,2026
-	What I did yesterday:
+	What I did yesterday: N/A
 	What I will do today: Discuss with the team what we are each doing.
 	Obstacles I face: N/A
 
@@ -73,24 +73,27 @@ Oct 29,2026
 	Obstacles I face: It was a lot of work to understand what to do and very complex.
 
 Oct 30,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: Worked on the BUG2.003 drawing-tool refactor.
+    What I will do today: Fix the misplaced code, run and test Paint, and merge and push BUG2.003. Done!
+    Obstacles I face: Code was placed in PaintModel instead of PaintPanel,
+    and the IntelliJ project needed the correct Maven setup so I could test the application. Both problems were dealt
+    with.
 
 Oct 31,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: Fixed and tested BUG2.003, then merged and pushed it.
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Nov 1,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: N/A
+	What I will do today: N/A
+	Obstacles I face: N/A
 
 Nov 2,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Nothing
+    What I will do today: Review the team's shapes with the assistant, update both sprint backlogs and the product
+     backlog, and update and push the architecture notes.
+	Obstacles I face: Keeping everything consistent.
 
 Nov 3,2026
 	What I did yesterday:
