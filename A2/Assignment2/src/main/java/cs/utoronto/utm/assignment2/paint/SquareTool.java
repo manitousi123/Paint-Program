@@ -3,8 +3,6 @@ package cs.utoronto.utm.assignment2.paint;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
-import javax.tools.Tool;
-
 /**
  * Square drawing strategy with feedback in every drag direction.
  */
