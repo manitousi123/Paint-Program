@@ -2,26 +2,34 @@
 # to the appropriate sprintBacklogN.txt after the 
 # Sprint Planning Meeting.
 
-# Sprint 2 Oct 23-Oct 29, 2026
+# Sprint 2 Oct 23-Nov 2, 2026
 # Sprint 2 Backlog UserStories go below
 
 --------------------------------------------------------------------------
-TYPE     : USER STORY US2.001 : panahman : complete
+TYPE     : USER STORY US2.001 : panahman : Complete
 NAME     : Square and Triangle strategies
 PRIORITY : 3
 ESTIMATE : 2 hours
-ACTUAL :
+ACTUAL   : 2 hours
 AS A     : user
 I WANT   : Square and Triangle painting strategies.
 SO THAT  : I can use the square strategy and a triangle
            strategy to paint in the paint program.
 --------------------------------------------------------------------------
-TYPE     : USER STORY US2.002 : abhilas1 : Completed
+TYPE     : USER STORY US2.002 : abhilas1 : Complete
 NAME     : Oval
 PRIORITY : 3
 ESTIMATE : 6 hours  ACTUAL : 7.5 hours
 AS A     : user
 I WANT   : To paint an Oval. Click a corner of bounding box, drag,
            and release at other corner (rectangle)
-SO THAT  : We add add ovals to the program.
+SO THAT  : I can add ovals to the program.
+--------------------------------------------------------------------------
+--------------------------------------------------------------------------
+TYPE     : BUG BUG2.003 : ibrah825 : Complete
+NAME     : Architecture behind choosing selection mode is poor
+PRIORITY : 3
+ESTIMATE : 1 day    ACTUAL : 2 days
+ISSUE    : Drawing-mode handling is difficult to extend. Use drawing-tool
+           strategies instead of checking shape names in mouse handlers.
 --------------------------------------------------------------------------
