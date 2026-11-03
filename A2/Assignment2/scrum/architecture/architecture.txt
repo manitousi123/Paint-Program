@@ -62,7 +62,7 @@ same geometry and purple fill as the completed rectangle.
 
 Adding a shape requires a mode, mouse handling, model storage, and rendering.
 
-Sprint 2 - BUG2.003: Drawing-tool strategies
+Sprint 2 - BUG2.003: Drawing-tool strategies and notes
 
 Problem:
 PaintPanel previously selected drawing behaviour using shape names and
@@ -73,8 +73,8 @@ Design pattern: Strategy
 DrawingTool defines the common operations:
 mousePressed, mouseDragged, mouseReleased, drawPreview and cancel.
 
-CircleTool, RectangleTool and SquiggleTool implement these operations
-for their respective drawing modes.
+CircleTool, RectangleTool, SquiggleTool, SquareTool, TriangleTool and
+OvalTool implement DrawingTool to handle mouse input for each drawing mode.
 
 PaintPanel is the context. It stores the selected DrawingTool and
 delegates mouse input and preview drawing to that tool.
@@ -82,9 +82,9 @@ delegates mouse input and preview drawing to that tool.
 ShapeChooserPanel associates each button with a DrawingTool object.
 When a button is selected, View passes that tool to PaintPanel.
 
-Temporary circle and rectangle previews belong to the tools.
-Completed drawings remain in PaintModel. The existing
-Observer/Observable relationship still triggers repainting.
+Circle, rectangle, square, triangle and oval tools keep previews temporary
+and add the completed shape to PaintModel when the mouse is released.
+The existing Observer/Observable relationship still triggers repainting.
 
 Changing tools cancels any unfinished preview.
 
@@ -92,5 +92,5 @@ A new drawing interaction can be implemented as another DrawingTool
 and registered in ShapeChooserPanel without adding a drawing-mode
 branch to PaintPanel's mouse handlers.
 
-Persistent storage and rendering for additional shape types still
-need to be implemented as part of those shape user stories.
+Square, Triangle and Oval are registered in ShapeChooserPanel.
+PaintModel stores the completed shapes, and PaintPanel draws them.
