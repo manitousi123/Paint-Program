@@ -1,7 +1,6 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 /**
  * Square drawing strategy with feedback in every drag direction.
@@ -36,27 +35,18 @@ public class SquareTool implements DrawingTool {
 
         Square completed = preview;
         preview = null;
-        model.addSquare(completed);
+        model.addShape(completed);
     }
 
     @Override
     public void drawPreview(GraphicsContext graphics) {
-        if (preview == null) {
-            return;
+        if (preview != null) {
+            preview.draw(graphics);
         }
-
-        graphics.setFill(Color.BLUE);
-        graphics.fillRect(
-                preview.getX(),
-                preview.getY(),
-                preview.getSide(),
-                preview.getSide()
-        );
     }
 
     @Override
     public void cancel() {
         preview = null;
     }
-
 }
