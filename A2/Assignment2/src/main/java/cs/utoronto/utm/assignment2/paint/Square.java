@@ -1,7 +1,9 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 
-public class Square {
+public class Square implements Shape {
     private Point c1;
     private Point c2;
 
@@ -35,5 +37,11 @@ public class Square {
     /** Top edge; flips above c1 when dragging up. */
     public double getY() {
         return c2.y >= c1.y ? c1.y : c1.y - getSide();
+    }
+
+    @Override
+    public void draw(GraphicsContext graphics) {
+        graphics.setFill(Color.BLUE);
+        graphics.fillRect(getX(), getY(), getSide(), getSide());
     }
 }
