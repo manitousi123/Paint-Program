@@ -1,7 +1,6 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 /**
  * Triangle drawing strategy with feedback in every drag direction.
@@ -36,17 +35,14 @@ public class TriangleTool implements DrawingTool {
 
         Triangle completed = preview;
         preview = null;
-        model.addTriangle(completed);
+        model.addShape(completed);
     }
 
     @Override
     public void drawPreview(GraphicsContext graphics) {
-        if (preview == null) {
-            return;
+        if (preview != null) {
+            preview.draw(graphics);
         }
-
-        graphics.setFill(Color.ORANGE);
-        graphics.fillPolygon(preview.getXPoints(), preview.getYPoints(), 3);
     }
 
     @Override
