@@ -42,7 +42,7 @@ public class CircleTool implements DrawingTool {
 
         Circle completed = preview;
         preview = null;
-        model.addCircle(completed);
+        model.addShape(completed);
     }
 
     @Override

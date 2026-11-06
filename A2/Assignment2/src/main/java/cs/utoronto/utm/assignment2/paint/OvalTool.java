@@ -35,7 +35,7 @@ public class OvalTool implements DrawingTool {
 
         Oval completed = preview;
         preview = null;
-        model.addOval(completed);
+        model.addShape(completed);
     }
     @Override
     public void drawPreview(GraphicsContext graphics) {

@@ -31,7 +31,7 @@ public class Rectangle implements Shape {
     @Override
     public void draw(GraphicsContext graphics) {
         graphics.setFill(Color.PURPLE);
-        graphics.fillRext(
+        graphics.fillRect(
                 Math.min(c1.x, c2.x),
                 Math.min(c1.y, c2.y),
                 Math.abs(c2.x - c1.x),
