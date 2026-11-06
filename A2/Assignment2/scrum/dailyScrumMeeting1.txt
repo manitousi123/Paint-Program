@@ -102,8 +102,8 @@ Nov 4,2026
 	Obstacles I face:
 
 Nov 5,2026
-	What I did yesterday:
-	What I will do today:
+	What I did yesterday: nothing
+	What I will do today: work on bug4
 	Obstacles I face:
 
 Nov 6,2026
