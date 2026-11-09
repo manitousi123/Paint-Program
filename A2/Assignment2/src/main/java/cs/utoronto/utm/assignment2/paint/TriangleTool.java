@@ -15,7 +15,7 @@ public class TriangleTool implements DrawingTool {
 
     @Override
     public void mousePressed(Point point) {
-        preview = new Triangle(point, point);
+        preview = new Triangle(point, point, model.getCurrentStyle());
     }
 
     @Override

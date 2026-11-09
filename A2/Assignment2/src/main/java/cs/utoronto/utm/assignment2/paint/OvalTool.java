@@ -15,7 +15,7 @@ public class OvalTool implements DrawingTool {
 
     @Override
     public void mousePressed(Point p) {
-        preview = new Oval(p,p);
+        preview = new Oval(p, p, model.getCurrentStyle());
     }
 
     @Override

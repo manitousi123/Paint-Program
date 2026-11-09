@@ -27,6 +27,7 @@ public class View implements EventHandler<ActionEvent> {
             root.setTop(createMenuBar());
             root.setCenter(this.paintPanel);
             root.setLeft(this.shapeChooserPanel);
+            root.setBottom(new DrawingSettingsPanel(this.paintModel));
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("Paint");

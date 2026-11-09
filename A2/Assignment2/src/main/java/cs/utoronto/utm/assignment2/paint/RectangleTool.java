@@ -15,7 +15,7 @@ public class RectangleTool implements DrawingTool {
 
     @Override
     public void mousePressed(Point point) {
-        preview = new Rectangle(point, point);
+        preview = new Rectangle(point, point, model.getCurrentStyle());
     }
 
     @Override

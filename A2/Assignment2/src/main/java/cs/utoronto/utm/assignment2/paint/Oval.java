@@ -1,8 +1,6 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
-
 
 /**
  * 2 corners to make an Oval. One corner for mouse pressed and
@@ -11,11 +9,12 @@ import javafx.scene.paint.Color;
 public class Oval implements Shape {
     private Point c1;
     private Point c2;
+    private final DrawingStyle style;
 
-    public Oval(Point c1, Point c2)
-    {
+    public Oval(Point c1, Point c2, DrawingStyle style) {
         this.c1 = c1;
         this.c2 = c2;
+        this.style = style;
     }
 
     public Point getC1()
@@ -34,7 +33,7 @@ public class Oval implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setFill(Color.MAGENTA);
+        graphics.setFill(style.getColor());
         graphics.fillOval(
                 Math.min(c1.x, c2.x),
                 Math.min(c1.y, c2.y),

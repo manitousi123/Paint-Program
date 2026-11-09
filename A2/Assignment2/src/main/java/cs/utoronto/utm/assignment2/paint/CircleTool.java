@@ -2,7 +2,6 @@ package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
 
-import javafx.scene.canvas.GraphicsContext;
 
 /**
  * Circle drawing strategy:
@@ -18,7 +17,7 @@ public class CircleTool implements DrawingTool {
 
     @Override
     public void mousePressed(Point point) {
-        preview = new Circle(point, 0);
+        preview = new Circle(point, 0, model.getCurrentStyle());
     }
 
     @Override
