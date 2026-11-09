@@ -1,9 +1,12 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+
 /**
  * Isosceles triangle defined by two drag points. The apex is at the press height, the base at the release height.
  */
-public class Triangle {
+public class Triangle implements Shape {
     private Point c1;
     private Point c2;
 
@@ -32,5 +35,11 @@ public class Triangle {
     /** Y coordinates of the three vertices, matching getXPoints(). */
     public double[] getYPoints() {
         return new double[]{c1.y, c2.y, c2.y};
+    }
+
+    @Override
+    public void draw(GraphicsContext graphics) {
+        graphics.setFill(Color.ORANGE);
+        graphics.fillPolygon(getXPoints(), getYPoints(), 3);
     }
 }

@@ -1,7 +1,12 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 
-public class Circle {
+import java.util.ArrayList;
+import java.util.List;
+
+public class Circle implements Shape {
         private Point centre;
         private double radius;
 
@@ -26,4 +31,14 @@ public class Circle {
                 this.radius = radius;
         }
 
+        @Override
+        public void draw(GraphicsContext graphics) {
+            graphics.setFill(Color.GREEN);
+            graphics.fillOval(
+                    centre.x - radius,
+                    centre.y - radius,
+                    2 * radius,
+                    2 * radius
+            );
+        }
 }

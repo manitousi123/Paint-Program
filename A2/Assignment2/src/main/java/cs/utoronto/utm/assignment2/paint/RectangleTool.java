@@ -1,7 +1,6 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 /**
  * Rectangle drawing strategy with feedback in every drag direction.
@@ -36,25 +35,14 @@ public class RectangleTool implements DrawingTool {
 
         Rectangle completed = preview;
         preview = null;
-        model.addRectangle(completed);
+        model.addShape(completed);
     }
 
     @Override
     public void drawPreview(GraphicsContext graphics) {
-        if (preview == null) {
-            return;
+        if (preview != null) {
+            preview.draw(graphics);
         }
-
-        Point first = preview.getC1();
-        Point second = preview.getC2();
-
-        graphics.setFill(Color.PURPLE);
-        graphics.fillRect(
-                Math.min(first.x, second.x),
-                Math.min(first.y, second.y),
-                Math.abs(second.x - first.x),
-                Math.abs(second.y - first.y)
-        );
     }
 
     @Override

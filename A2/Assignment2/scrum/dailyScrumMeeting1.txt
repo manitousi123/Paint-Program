@@ -102,9 +102,9 @@ Nov 4,2026
 	Obstacles I face:
 
 Nov 5,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: nothing
+	What I will do today: worked on bug4 and finished it.
+	Obstacles I face: Fixing the tool classes for each shape, it was tedious.
 
 Nov 6,2026
 	What I did yesterday:
