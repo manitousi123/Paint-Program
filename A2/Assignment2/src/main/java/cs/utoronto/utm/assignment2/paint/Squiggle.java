@@ -1,8 +1,6 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,6 +9,11 @@ import java.util.List;
  */
 public class Squiggle implements Shape {
     private final List<Point> points = new ArrayList<>();
+    private final DrawingStyle style;
+
+    public Squiggle(DrawingStyle style) {
+        this.style = style;
+    }
 
     public void addPoint(Point point) {
         points.add(point);
@@ -18,7 +21,7 @@ public class Squiggle implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setStroke(Color.BLACK);
+        graphics.setStroke(style.getColor());
 
         for (int i = 0; i < points.size() - 1; i++) {
             Point first = points.get(i);

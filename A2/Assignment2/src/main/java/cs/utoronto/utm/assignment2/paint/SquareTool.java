@@ -15,7 +15,7 @@ public class SquareTool implements DrawingTool {
 
     @Override
     public void mousePressed(Point point) {
-        preview = new Square(point, point);
+        preview = new Square(point, point, model.getCurrentStyle());
     }
 
     @Override

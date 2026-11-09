@@ -1,15 +1,16 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 public class Square implements Shape {
     private Point c1;
     private Point c2;
+    private final DrawingStyle style;
 
-    public Square(Point c1, Point c2) {
+    public Square(Point c1, Point c2, DrawingStyle style) {
         this.c1 = c1;
         this.c2 = c2;
+        this.style = style;
     }
 
     public Point getC1() {
@@ -41,7 +42,7 @@ public class Square implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setFill(Color.BLUE);
+        graphics.setFill(style.getColor());
         graphics.fillRect(getX(), getY(), getSide(), getSide());
     }
 }

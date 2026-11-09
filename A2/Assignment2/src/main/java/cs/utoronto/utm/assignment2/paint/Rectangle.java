@@ -1,7 +1,6 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 /**
  * 2 corners to make a rectangle. One corner for mouse pressed and
@@ -10,10 +9,12 @@ import javafx.scene.paint.Color;
 public class Rectangle implements Shape {
     private Point c1;
     private Point c2;
+    private final DrawingStyle style;
 
-    public Rectangle(Point c1, Point c2) {
+    public Rectangle(Point c1, Point c2, DrawingStyle style) {
         this.c1 = c1;
         this.c2 = c2;
+        this.style = style;
     }
 
     public Point getC1() {
@@ -30,7 +31,7 @@ public class Rectangle implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setFill(Color.PURPLE);
+        graphics.setFill(style.getColor());
         graphics.fillRect(
                 Math.min(c1.x, c2.x),
                 Math.min(c1.y, c2.y),

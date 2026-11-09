@@ -1,7 +1,6 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 /**
  * Isosceles triangle defined by two drag points. The apex is at the press height, the base at the release height.
@@ -9,10 +8,12 @@ import javafx.scene.paint.Color;
 public class Triangle implements Shape {
     private Point c1;
     private Point c2;
+    private final DrawingStyle style;
 
-    public Triangle(Point c1, Point c2) {
+    public Triangle(Point c1, Point c2, DrawingStyle style) {
         this.c1 = c1;
         this.c2 = c2;
+        this.style = style;
     }
 
     public Point getC1() {
@@ -39,7 +40,7 @@ public class Triangle implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setFill(Color.ORANGE);
+        graphics.setFill(style.getColor());
         graphics.fillPolygon(getXPoints(), getYPoints(), 3);
     }
 }

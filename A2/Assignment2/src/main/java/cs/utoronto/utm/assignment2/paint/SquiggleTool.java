@@ -16,7 +16,7 @@ public class SquiggleTool implements DrawingTool {
 
     @Override
     public void mousePressed(Point point) {
-        preview = new Squiggle();
+        preview = new Squiggle(model.getCurrentStyle());
         preview.addPoint(point);
     }
 
