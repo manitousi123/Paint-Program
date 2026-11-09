@@ -1,2 +1,3 @@
 BUG3.004 author:panahman puller:ibrah825 status:Complete
 US3.005 author:ibrah825 puller:? status:Waiting
+US3.006 author:ibrah825 puller:? status:Waiting
