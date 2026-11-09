@@ -31,6 +31,7 @@ public class Rectangle implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
+        graphics.setLineWidth(style.getLineWidth());
         double x = Math.min(c1.x, c2.x);
         double y = Math.min(c1.y, c2.y);
         double width = Math.abs(c2.x - c1.x);

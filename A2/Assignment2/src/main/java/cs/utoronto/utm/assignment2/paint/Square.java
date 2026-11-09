@@ -42,6 +42,7 @@ public class Square implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
+        graphics.setLineWidth(style.getLineWidth());
         if (style.isFilled()) {
             graphics.setFill(style.getColor());
             graphics.fillRect(getX(), getY(), getSide(), getSide());

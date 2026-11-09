@@ -31,6 +31,7 @@ public class Circle implements Shape {
 
         @Override
         public void draw(GraphicsContext graphics) {
+            graphics.setLineWidth(style.getLineWidth());
             double x = centre.x - radius;
             double y = centre.y - radius;
             double diameter = 2 * radius;
