@@ -96,39 +96,39 @@ Nov 2,2026
 	Obstacles I face: Keeping everything consistent.
 
 Nov 3,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: Updated Sprint 2 documentation.
+    What I will do today: No assignment work.
+    Obstacles I face: N/A
 
 Nov 4,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: No assignment work.
+    What I will do today: No assignment work.
+    Obstacles I face: N/A.
 
 Nov 5,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: No assignment work.
+    What I will do today: No assignment work.
+    Obstacles I face: N/A.
 
 Nov 6,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: No assignment work.
+    What I will do today: No assignment work.
+    Obstacles I face: N/A.
 
 Nov 7,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: No assignment work.
+    What I will do today: No assignment work.
+    Obstacles I face: N/A.
 
 Nov 8,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: No assignment work.
+    What I will do today: Work on Sprint 3 features.
+    Obstacles I face: Not recorded.
 
 Nov 9,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+    What I did yesterday: Worked on Sprint 3 features.
+    What I will do today: Finish US3.005, US3.006, and US3.007, request teammate reviews, and update documentation.
+    Obstacles I face: Waiting for teammate reviews and keeping branch documentation consistent.
 
 Nov 10,2026
 	What I did yesterday:
