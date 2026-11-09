@@ -21,6 +21,7 @@ public class Squiggle implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
+        graphics.setLineWidth(style.getLineWidth());
         graphics.setStroke(style.getColor());
 
         for (int i = 0; i < points.size() - 1; i++) {

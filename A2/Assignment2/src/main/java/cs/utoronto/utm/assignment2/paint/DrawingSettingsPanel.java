@@ -28,7 +28,8 @@ public class DrawingSettingsPanel extends HBox {
                 model.setCurrentStyle(
                         new DrawingStyle(
                                 colorPicker.getValue(),
-                                model.getCurrentStyle().isFilled()
+                                model.getCurrentStyle().isFilled(),
+                                model.getCurrentStyle().getLineWidth()
                         )
                 );
             }
@@ -50,12 +51,39 @@ public class DrawingSettingsPanel extends HBox {
                 model.setCurrentStyle(
                         new DrawingStyle(
                                 model.getCurrentStyle().getColor(),
-                                "Filled".equals(fillStylePicker.getValue())
+                                "Filled".equals(fillStylePicker.getValue()),
+                                model.getCurrentStyle().getLineWidth()
                         )
                 );
             }
         });
 
-        getChildren().addAll(colorLabel, colorPicker, fillLabel, fillStylePicker);
+        ComboBox<Integer> lineWidthPicker = new ComboBox<>();
+        for (int width = 1; width <= 10; width++) {
+            lineWidthPicker.getItems().add(width);
+        }
+        lineWidthPicker.setValue((int) model.getCurrentStyle().getLineWidth());
+        lineWidthPicker.setId("lineWidthPicker");
+        lineWidthPicker.setAccessibleText("Line thickness");
+
+        Label lineWidthLabel = new Label("Thickness:");
+        lineWidthLabel.setLabelFor(lineWidthPicker);
+
+        lineWidthPicker.setOnAction(event -> {
+            if (lineWidthPicker.getValue() != null) {
+                model.setCurrentStyle(
+                        new DrawingStyle(
+                                model.getCurrentStyle().getColor(),
+                                model.getCurrentStyle().isFilled(),
+                                lineWidthPicker.getValue().doubleValue()
+                        )
+                );
+            }
+        });
+
+        getChildren().addAll(
+                colorLabel, colorPicker, fillLabel, fillStylePicker,
+                lineWidthLabel, lineWidthPicker
+        );
     }
 }

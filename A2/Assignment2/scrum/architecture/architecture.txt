@@ -94,3 +94,5 @@ branch to PaintPanel's mouse handlers.
 
 Square, Triangle and Oval are registered in ShapeChooserPanel.
 PaintModel stores the completed shapes, and PaintPanel draws them.
+
+DrawingStyle stores line thickness when a shape starts, preserving older drawings when settings change.
