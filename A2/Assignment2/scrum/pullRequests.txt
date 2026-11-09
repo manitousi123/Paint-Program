@@ -1,1 +1,1 @@
-BUG3.004 author:panahman puller:ibrah825 status:InProcess
+BUG3.004 author:panahman puller:ibrah825 status:Complete

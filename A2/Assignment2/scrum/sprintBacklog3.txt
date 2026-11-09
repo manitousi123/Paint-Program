@@ -76,14 +76,11 @@ I WANT   : To be able to select the current line thickness, to be applied
 SO THAT  :
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : BUG BU3.004 : panahman : Complete
+TYPE     : BUG BUG3.004 : panahman : Complete
 NAME     : Architecture behind Model is poor
 PRIORITY : 3
 ESTIMATE : (1 hour, 2 hours, 4 hours, 1 day, 2 days, 4 days)    ACTUAL :
-ISSUE    : Having a list of different types of drawable things in the
-           model is cumbersome. In fact, it is currently incorrect, with
-           Squiggle's not drawing properly. Need to re-architect the Model
-           so that it is more flexible, and easier to work with.
-           Consider some design patterns, or change of responsibility
-           here.
+ISSUE    : Separate shape lists make the model difficult to extend and
+           drawings appear in the wrong order. Use one ordered list of
+           Shape objects, with each shape handling its own drawing.
 --------------------------------------------------------------------------
