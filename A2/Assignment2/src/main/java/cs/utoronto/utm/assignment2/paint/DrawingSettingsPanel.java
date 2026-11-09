@@ -2,6 +2,7 @@ package cs.utoronto.utm.assignment2.paint;
 
 import javafx.geometry.Insets;
 import javafx.scene.control.ColorPicker;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 
@@ -25,11 +26,36 @@ public class DrawingSettingsPanel extends HBox {
         colorPicker.setOnAction(event -> {
             if (colorPicker.getValue() != null) {
                 model.setCurrentStyle(
-                        new DrawingStyle(colorPicker.getValue())
+                        new DrawingStyle(
+                                colorPicker.getValue(),
+                                model.getCurrentStyle().isFilled()
+                        )
                 );
             }
         });
 
-        getChildren().addAll(colorLabel, colorPicker);
+        ComboBox<String> fillStylePicker = new ComboBox<>();
+        fillStylePicker.getItems().addAll("Filled", "Outline");
+        fillStylePicker.setValue(
+                model.getCurrentStyle().isFilled() ? "Filled" : "Outline"
+        );
+        fillStylePicker.setId("fillStylePicker");
+        fillStylePicker.setAccessibleText("Fill style");
+
+        Label fillLabel = new Label("Fill:");
+        fillLabel.setLabelFor(fillStylePicker);
+
+        fillStylePicker.setOnAction(event -> {
+            if (fillStylePicker.getValue() != null) {
+                model.setCurrentStyle(
+                        new DrawingStyle(
+                                model.getCurrentStyle().getColor(),
+                                "Filled".equals(fillStylePicker.getValue())
+                        )
+                );
+            }
+        });
+
+        getChildren().addAll(colorLabel, colorPicker, fillLabel, fillStylePicker);
     }
 }
