@@ -33,13 +33,18 @@ public class Oval implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setFill(style.getColor());
-        graphics.fillOval(
-                Math.min(c1.x, c2.x),
-                Math.min(c1.y, c2.y),
-                Math.abs(c2.x - c1.x),
-                Math.abs(c2.y - c1.y)
-        );
+        double x = Math.min(c1.x, c2.x);
+        double y = Math.min(c1.y, c2.y);
+        double width = Math.abs(c2.x - c1.x);
+        double height = Math.abs(c2.y - c1.y);
+
+        if (style.isFilled()) {
+            graphics.setFill(style.getColor());
+            graphics.fillOval(x, y, width, height);
+        } else {
+            graphics.setStroke(style.getColor());
+            graphics.strokeOval(x, y, width, height);
+        }
     }
 }
 

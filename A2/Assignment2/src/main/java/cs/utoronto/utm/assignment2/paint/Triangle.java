@@ -40,7 +40,12 @@ public class Triangle implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setFill(style.getColor());
-        graphics.fillPolygon(getXPoints(), getYPoints(), 3);
+        if (style.isFilled()) {
+            graphics.setFill(style.getColor());
+            graphics.fillPolygon(getXPoints(), getYPoints(), 3);
+        } else {
+            graphics.setStroke(style.getColor());
+            graphics.strokePolygon(getXPoints(), getYPoints(), 3);
+        }
     }
 }

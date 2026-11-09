@@ -31,12 +31,16 @@ public class Circle implements Shape {
 
         @Override
         public void draw(GraphicsContext graphics) {
+            double x = centre.x - radius;
+            double y = centre.y - radius;
+            double diameter = 2 * radius;
+
+            if (style.isFilled()) {
                 graphics.setFill(style.getColor());
-            graphics.fillOval(
-                    centre.x - radius,
-                    centre.y - radius,
-                    2 * radius,
-                    2 * radius
-            );
+                graphics.fillOval(x, y, diameter, diameter);
+            } else {
+                graphics.setStroke(style.getColor());
+                graphics.strokeOval(x, y, diameter, diameter);
+            }
         }
 }
