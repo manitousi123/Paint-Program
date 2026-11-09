@@ -6,10 +6,10 @@
 # Sprint 3 Backlog UserStories go below
 
 --------------------------------------------------------------------------
-TYPE     : USER STORY US?.005 : UTORID : NotStarted
+TYPE     : USER STORY US3.005 : ibrah825 : InProgress
 NAME     : Color selector
 PRIORITY : 3
-ESTIMATE : (1 hour, 2 hours, 4 hours, 1 day, 2 days, 4 days)    ACTUAL :
+ESTIMATE : 4 hours    ACTUAL :
 AS A     : user
 I WANT   : To be able to select the current drawing color, to be applied
            to subsequent shapes. Example:
