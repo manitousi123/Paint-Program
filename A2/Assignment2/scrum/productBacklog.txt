@@ -15,8 +15,9 @@
 #     NotStarted,InProgress, Incomplete,Complete
 # as appropriate.
 
+# COMPLETED USER STORIES/BUGS BELOW ###########################################
 --------------------------------------------------------------------------
-TYPE     : USER STORY US3.005 : ibrah825 : InProgress
+TYPE     : USER STORY US3.005 : ibrah825 : Complete
 NAME     : Color selector
 PRIORITY : 3
 ESTIMATE : 4 hours    ACTUAL : 3 hours
@@ -39,7 +40,7 @@ I WANT   : To be able to select the current drawing color, to be applied
 SO THAT  :
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : USER STORY US3.006 : ibrah825 : InProgress
+TYPE     : USER STORY US3.006 : ibrah825 : Complete
 NAME     : Fill style selector
 PRIORITY : 3
 ESTIMATE : 4 hours    ACTUAL : 3 hours
@@ -62,7 +63,7 @@ I WANT   : To be able to select the current drawing style (filled or outline), t
 SO THAT  : 
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
-TYPE     : USER STORY US3.007 : ibrah825 : InProgress
+TYPE     : USER STORY US3.007 : ibrah825 : Complete
 NAME     : Line thickness selector
 PRIORITY : 3
 ESTIMATE : 4 hours    ACTUAL : 3 hours
@@ -85,7 +86,6 @@ I WANT   : To be able to select the current line thickness, to be applied
            	rectangle as well as two thickly outlined rectangles and a thick squiggle
 SO THAT  : 
 --------------------------------------------------------------------------
-# COMPLETED USER STORIES/BUGS BELOW ###########################################
 --------------------------------------------------------------------------
 TYPE     : BUG BUG2.003 : ibrah825 : Complete
 NAME     : Architecture behind choosing selection mode is poor
