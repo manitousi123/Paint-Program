@@ -122,14 +122,14 @@ Nov 8,2026
 	Obstacles I face:
 
 Nov 9,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Nothing
+	What I will do today: Scrum planning meeting
+	Obstacles I face: Coming up with extra features
 
 Nov 10,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Scrum planning meeting
+	What I will do today: Implement undo/redo
+	Obstacles I face: handle different scenarios when users and undo-ing and redo-ing.
 
 Nov 11,2026
 	What I did yesterday:

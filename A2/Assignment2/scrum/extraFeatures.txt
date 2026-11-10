@@ -11,16 +11,6 @@ Description:
 Reference: 
 	(list of the BUG/US involved in creating this feature)
 --------------------------------------------------------------------------------
-FeatureName: Undo/Redoc
-
-Description: 
-	Users are able to undo/redo actions. To address this we will create a stack
-	which keeps track of each drawing of a shape or line the user made.
-
-
-Reference: 
-	(list of the BUG/US involved in creating this feature)
---------------------------------------------------------------------------------
 FeatureName: Text feature
 
 Description:
