@@ -11,34 +11,45 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
-public class View implements EventHandler<ActionEvent> {
+import java.util.Observable;
+import java.util.Observer;
+
+public class View implements EventHandler<ActionEvent>, Observer {
 
         private PaintModel paintModel;
         private PaintPanel paintPanel;
         private ShapeChooserPanel shapeChooserPanel;
 
+        // Edit menu items that are greyed out when they would do nothing.
+        private MenuItem undoItem;
+        private MenuItem redoItem;
+        private MenuItem clearItem;
+
         public View(PaintModel model, Stage stage) {
-            this.paintModel = model;
+                this.paintModel = model;
 
-            this.paintPanel = new PaintPanel(this.paintModel);
-            this.shapeChooserPanel = new ShapeChooserPanel(this);
+                this.paintPanel = new PaintPanel(this.paintModel);
+                this.shapeChooserPanel = new ShapeChooserPanel(this);
 
-            BorderPane root = new BorderPane();
-            root.setTop(createMenuBar());
-            root.setCenter(this.paintPanel);
-            root.setLeft(this.shapeChooserPanel);
-            root.setBottom(new DrawingSettingsPanel(this.paintModel));
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
-            stage.setTitle("Paint");
-            stage.show();
+                BorderPane root = new BorderPane();
+                root.setTop(createMenuBar());
+                root.setCenter(this.paintPanel);
+                root.setLeft(this.shapeChooserPanel);
+                root.setBottom(new DrawingSettingsPanel(this.paintModel));
+
+                this.paintModel.addObserver(this);
+                updateEditMenu();
+
+                Scene scene = new Scene(root);
+                stage.setScene(scene);
+                stage.setTitle("Paint");
+                stage.show();
         }
 
         public PaintModel getPaintModel() {
                 return this.paintModel;
         }
 
-        // ugly way to do this?
         /**
          * Passes the selected drawing strategy to the drawing surface.
          */
@@ -92,17 +103,34 @@ public class View implements EventHandler<ActionEvent> {
                 menu.getItems().add(menuItem);
 
                 menu.getItems().add(new SeparatorMenuItem());
-                menuItem = new MenuItem("Undo");
-                menuItem.setOnAction(this);
-                menu.getItems().add(menuItem);
+                undoItem = new MenuItem("Undo");
+                undoItem.setOnAction(this);
+                menu.getItems().add(undoItem);
 
-                menuItem = new MenuItem("Redo");
-                menuItem.setOnAction(this);
-                menu.getItems().add(menuItem);
+                redoItem = new MenuItem("Redo");
+                redoItem.setOnAction(this);
+                menu.getItems().add(redoItem);
+
+                menu.getItems().add(new SeparatorMenuItem());
+                clearItem = new MenuItem("Clear");
+                clearItem.setOnAction(this);
+                menu.getItems().add(clearItem);
 
                 menuBar.getMenus().add(menu);
 
                 return menuBar;
+        }
+
+        /** Greys out Edit actions that would currently do nothing. */
+        private void updateEditMenu() {
+                undoItem.setDisable(!paintModel.canUndo());
+                redoItem.setDisable(!paintModel.canRedo());
+                clearItem.setDisable(!paintModel.canClear());
+        }
+
+        @Override
+        public void update(Observable observable, Object argument) {
+                updateEditMenu();
         }
 
 
@@ -111,8 +139,19 @@ public class View implements EventHandler<ActionEvent> {
                 System.out.println(((MenuItem) event.getSource()).getText());
                 String command = ((MenuItem) event.getSource()).getText();
                 System.out.println(command);
-                if (command.equals("Exit")) {
-                        Platform.exit();
+                switch (command) {
+                        case "Exit":
+                                Platform.exit();
+                                break;
+                        case "Undo":
+                                paintModel.undo();
+                                break;
+                        case "Redo":
+                                paintModel.redo();
+                                break;
+                        case "Clear":
+                                paintModel.clear();
+                                break;
                 }
         }
 
