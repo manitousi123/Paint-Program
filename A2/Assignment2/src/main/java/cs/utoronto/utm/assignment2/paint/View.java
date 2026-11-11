@@ -9,16 +9,19 @@ import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 public class View implements EventHandler<ActionEvent> {
 
         private PaintModel paintModel;
+        private final TextTool textTool;
         private PaintPanel paintPanel;
         private ShapeChooserPanel shapeChooserPanel;
 
         public View(PaintModel model, Stage stage) {
             this.paintModel = model;
+            this.textTool = new TextTool(model);
 
             this.paintPanel = new PaintPanel(this.paintModel);
             this.shapeChooserPanel = new ShapeChooserPanel(this);
@@ -27,12 +30,18 @@ public class View implements EventHandler<ActionEvent> {
             root.setTop(createMenuBar());
             root.setCenter(this.paintPanel);
             root.setLeft(this.shapeChooserPanel);
-            root.setBottom(new DrawingSettingsPanel(this.paintModel));
+            root.setBottom(new VBox(
+                    new DrawingSettingsPanel(this.paintModel),
+                    new TextSettingsPanel(this.textTool)));
+            stage.setWidth(900);
+            stage.setHeight(680);
             Scene scene = new Scene(root);
             stage.setScene(scene);
             stage.setTitle("Paint");
             stage.show();
         }
+
+        public TextTool getTextTool() { return textTool; }
 
         public PaintModel getPaintModel() {
                 return this.paintModel;
