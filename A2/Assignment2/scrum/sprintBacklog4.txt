@@ -4,15 +4,3 @@
 
 # Sprint 4 Nov 6-Nov 12, 2026
 # Sprint 4 Backlog UserStories go below
-
---------------------------------------------------------------------------------
-FeatureName: Undo/Redo
-
-Description:
-	Users are able to undo/redo actions. To address this we will create a stack
-	which keeps track of each drawing of a shape or line the user made.
-
-
-Reference:
-	- ExtraFeature.Undo/Redo
---------------------------------------------------------------------------------
