@@ -43,7 +43,7 @@ public class ShapeChooserPanel extends GridPane
                 tools.put("Square", new SquareTool(model));
                 tools.put("Triangle",  new TriangleTool(model));
                 tools.put("Squiggle", new SquiggleTool(model));
-                tools.put("Polyline", new DrawingTool() {});
+                tools.put("Line", new LineTool(model));
                 tools.put("Oval", new OvalTool(model));
 
                 int row = 0;
@@ -115,12 +115,8 @@ public class ShapeChooserPanel extends GridPane
                                 graphics.strokeOval(5,6,38,20);
                                 break;
 
-                        case "Polyline":
-                                graphics.strokePolyline(
-                                        new double[]{4, 16, 29, 44},
-                                        new double[]{25, 6, 25, 8},
-                                        4
-                                );
+                        case "Line":
+                                graphics.strokeLine(5, 26, 43, 6);
                                 break;
 
                         default:
