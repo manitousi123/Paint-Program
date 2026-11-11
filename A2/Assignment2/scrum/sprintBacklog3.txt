@@ -25,7 +25,7 @@ I WANT   : To be able to select the current drawing color, to be applied
            		select mode squiggle
            		draw a squiggle
            	results in two red circles and a red rectangle as well as
-           	two green rectangles and a green squiggle
+           	two green rectangles and a green squiggle.
 SO THAT  :
 --------------------------------------------------------------------------
 --------------------------------------------------------------------------
