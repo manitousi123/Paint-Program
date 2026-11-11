@@ -28,11 +28,12 @@ public class View implements EventHandler<ActionEvent> {
 
             BorderPane root = new BorderPane();
             root.setTop(createMenuBar());
-            root.setCenter(this.paintPanel);
+            root.setCenter(new CanvasViewport(this.paintPanel));
             root.setLeft(this.shapeChooserPanel);
             root.setBottom(new VBox(
                     new DrawingSettingsPanel(this.paintModel),
-                    new TextSettingsPanel(this.textTool)));
+                    new TextSettingsPanel(this.textTool),
+                    new KeyboardControlsPanel(this.paintPanel.getKeyboardController())));
             stage.setWidth(900);
             stage.setHeight(680);
             Scene scene = new Scene(root);
