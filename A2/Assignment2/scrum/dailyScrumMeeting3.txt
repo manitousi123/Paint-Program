@@ -91,8 +91,8 @@ Nov 1,2026
 
 Nov 2,2026
 	What I did yesterday: Nothing
-    What I will do today: Review the team's shapes with the assistant, update both sprint backlogs and the product
-     backlog, and update and push the architecture notes.
+    What I will do today: Review the team's shapes with assistance and explanation from Mani, update both sprint backlogs and the product
+    backlog, and update and push the architecture notes.
 	Obstacles I face: Keeping everything consistent.
 
 Nov 3,2026
