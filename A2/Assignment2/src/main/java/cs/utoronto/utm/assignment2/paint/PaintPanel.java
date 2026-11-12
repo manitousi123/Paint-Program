@@ -1,6 +1,8 @@
 package cs.utoronto.utm.assignment2.paint;
+import javafx.geometry.Bounds;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 import java.util.Objects;
 import java.util.Observable;
 import java.util.Observer;
@@ -54,6 +56,7 @@ public class PaintPanel extends Canvas implements Observer {
         Objects.requireNonNull(nextTool, "Drawing tool cannot be null");
         keyboardController.cancelStroke();
         tool.cancel();
+        model.select(null); // switching tools ends the current selection
         tool = nextTool;
         if (keyboardController.isEnabled()) { requestFocus(); }
         redraw();
@@ -64,8 +67,22 @@ public class PaintPanel extends Canvas implements Observer {
         GraphicsContext graphics = getGraphicsContext2D();
         graphics.clearRect(0, 0, getWidth(), getHeight());
         for (Shape shape : model.getShapes()) { shape.draw(graphics); }
+        drawSelection(graphics);
         graphics.save();
         tool.drawPreview(graphics);
+        graphics.restore();
+    }
+    /** Dashed box around the selected shape, drawn on top of everything. */
+    private void drawSelection(GraphicsContext graphics) {
+        Shape selected = model.getSelected();
+        if (selected == null) { return; }
+        Bounds b = selected.getBounds();
+        double pad = 3;
+        graphics.save();
+        graphics.setStroke(Color.DODGERBLUE);
+        graphics.setLineWidth(1);
+        graphics.setLineDashes(4, 4);
+        graphics.strokeRect(b.getMinX() - pad, b.getMinY() - pad, b.getWidth() + 2 * pad, b.getHeight() + 2 * pad);
         graphics.restore();
     }
 }

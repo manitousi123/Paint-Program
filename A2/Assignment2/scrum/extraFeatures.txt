@@ -9,7 +9,7 @@ Description:
 
 
 Reference: 
-	(list of the BUG/US involved in creating this feature)
+	- US4.005
 --------------------------------------------------------------------------------
 FeatureName: Undo/Redo/Clear
 
@@ -19,7 +19,7 @@ Description:
 
 
 Reference: 
-	(list of the BUG/US involved in creating this feature)
+	- US4.005
 --------------------------------------------------------------------------------
 FeatureName: Text feature
 

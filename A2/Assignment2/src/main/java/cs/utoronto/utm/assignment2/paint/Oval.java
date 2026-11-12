@@ -1,5 +1,7 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.scene.canvas.GraphicsContext;
 
 /**
@@ -26,9 +28,31 @@ public class Oval implements Shape {
     {
         return c2;
     }
+
     public void setC2(Point c2)
     {
         this.c2 = c2;
+    }
+
+    @Override
+    public Bounds getBounds() {
+        return new BoundingBox(Math.min(c1.x, c2.x), Math.min(c1.y, c2.y),
+                Math.abs(c2.x - c1.x), Math.abs(c2.y - c1.y));
+    }
+
+    /** Inside the ellipse, grown by the hit tolerance. */
+    @Override
+    public boolean contains(Point point) {
+        double rx = Math.abs(c2.x - c1.x) / 2 + HIT_TOLERANCE;
+        double ry = Math.abs(c2.y - c1.y) / 2 + HIT_TOLERANCE;
+        double nx = (point.x - (c1.x + c2.x) / 2) / rx;
+        double ny = (point.y - (c1.y + c2.y) / 2) / ry;
+        return nx * nx + ny * ny <= 1;
+    }
+
+    @Override
+    public Shape copy(double dx, double dy) {
+        return new Oval(new Point(c1.x + dx, c1.y + dy), new Point(c2.x + dx, c2.y + dy), style);
     }
 
     @Override

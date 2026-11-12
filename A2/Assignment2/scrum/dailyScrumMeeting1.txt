@@ -132,12 +132,12 @@ Nov 10,2026
 	Obstacles I face: handle different scenarios when users and undo-ing and redo-ing.
 
 Nov 11,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Implemented undo/redo
+	What I will do today: Update backlog text files
+	Obstacles I face: nothing
 
 Nov 12,2026
-	What I did yesterday:
-	What I will do today:
+	What I did yesterday: Update backlog text files
+	What I will do today: accept teammates pull requests and implement the copy/paste/cut methods.
 	Obstacles I face:
 

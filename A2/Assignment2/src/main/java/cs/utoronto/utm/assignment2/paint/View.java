@@ -23,6 +23,9 @@ public class View implements EventHandler<ActionEvent>, Observer {
     private ShapeChooserPanel shapeChooserPanel;
 
     // Edit menu items that are greyed out when they would do nothing.
+    private MenuItem cutItem;
+    private MenuItem copyItem;
+    private MenuItem pasteItem;
     private MenuItem undoItem;
     private MenuItem redoItem;
     private MenuItem clearItem;
@@ -54,7 +57,9 @@ public class View implements EventHandler<ActionEvent>, Observer {
         stage.show();
     }
 
-    public TextTool getTextTool() { return textTool; }
+    public TextTool getTextTool() {
+        return textTool;
+    }
 
     public PaintModel getPaintModel() {
         return this.paintModel;
@@ -67,6 +72,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
     public void setTool(DrawingTool tool) {
         this.paintPanel.setTool(tool);
     }
+
     private MenuBar createMenuBar() {
 
         MenuBar menuBar = new MenuBar();
@@ -101,17 +107,17 @@ public class View implements EventHandler<ActionEvent>, Observer {
 
         menu = new Menu("Edit");
 
-        menuItem = new MenuItem("Cut");
-        menuItem.setOnAction(this);
-        menu.getItems().add(menuItem);
+        cutItem = new MenuItem("Cut");
+        cutItem.setOnAction(this);
+        menu.getItems().add(cutItem);
 
-        menuItem = new MenuItem("Copy");
-        menuItem.setOnAction(this);
-        menu.getItems().add(menuItem);
+        copyItem = new MenuItem("Copy");
+        copyItem.setOnAction(this);
+        menu.getItems().add(copyItem);
 
-        menuItem = new MenuItem("Paste");
-        menuItem.setOnAction(this);
-        menu.getItems().add(menuItem);
+        pasteItem = new MenuItem("Paste");
+        pasteItem.setOnAction(this);
+        menu.getItems().add(pasteItem);
 
         menu.getItems().add(new SeparatorMenuItem());
         undoItem = new MenuItem("Undo");
@@ -134,6 +140,9 @@ public class View implements EventHandler<ActionEvent>, Observer {
 
     /** Greys out Edit actions that would currently do nothing. */
     private void updateEditMenu() {
+        cutItem.setDisable(!paintModel.hasSelection());
+        copyItem.setDisable(!paintModel.hasSelection());
+        pasteItem.setDisable(!paintModel.canPaste());
         undoItem.setDisable(!paintModel.canUndo());
         redoItem.setDisable(!paintModel.canRedo());
         clearItem.setDisable(!paintModel.canClear());
@@ -162,6 +171,15 @@ public class View implements EventHandler<ActionEvent>, Observer {
                 break;
             case "Clear":
                 paintModel.clear();
+                break;
+            case "Cut":
+                paintModel.cutSelected();
+                break;
+            case "Copy":
+                paintModel.copySelected();
+                break;
+            case "Paste":
+                paintModel.paste();
                 break;
         }
     }

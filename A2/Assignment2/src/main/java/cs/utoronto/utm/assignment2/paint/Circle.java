@@ -1,5 +1,7 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.scene.canvas.GraphicsContext;
 
 public class Circle implements Shape {
@@ -27,6 +29,21 @@ public class Circle implements Shape {
 
         public void setRadius(double radius) {
                 this.radius = radius;
+        }
+
+        @Override
+        public Bounds getBounds() {
+            return new BoundingBox(centre.x - radius, centre.y - radius, 2 * radius, 2 * radius);
+        }
+
+        @Override
+        public boolean contains(Point point) {
+            return Math.hypot(point.x - centre.x, point.y - centre.y) <= radius + HIT_TOLERANCE;
+        }
+
+        @Override
+        public Shape copy(double dx, double dy) {
+            return new Circle(new Point(centre.x + dx, centre.y + dy), radius, style);
         }
 
         @Override
