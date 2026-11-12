@@ -185,4 +185,18 @@ public class PaintModel extends Observable {
         this.setChanged();
         this.notifyObservers();
     }
+
+    /**
+     *
+     */
+    public void moveSelected(double dx, double dy) {
+        if (selected == null || (dx == 0 && dy == 0)) {
+            return;
+        }
+        Shape moved = selected.copy(dx, dy);
+        Command command = new ReplaceShapeCommand(shapes, selected, moved);
+        selected = moved;
+        run(command);
+    }
+
 }
