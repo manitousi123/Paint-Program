@@ -31,22 +31,16 @@ ESTIMATE : 1 hour    ACTUAL : 2 hours
 ISSUE    : explanation goes here...
 --------------------------------------------------------------------------
 TYPE     : BUG US4.005 : panahman : Complete
-NAME     : Undo redo
+NAME     : Undo/redo/cut/copy/paste/select/drag
 PRIORITY : 1
 ESTIMATE : 1 hour    ACTUAL : 2 hours
 ISSUE    : Users can undo actions and redo them after undoing. We will use a stack data type to keep
            track of the users actions and what they have added to their canvas. Upon undoing, we pop the stack
            and keep another stack for the most recent undos so when the user redos we can bring back what they just
            undid. The way are redo works is like this: if a user adds a circle, then a square, then clicks undo, the
-           square dissapears, when they click redo, the square comes back. If they do the same thing, then click undo
+           square disappears, when they click redo, the square comes back. If they do the same thing, then click undo
            and then add a new shape, the redo option will disappear since the user has now cleared the redo stack by
-           adding a new shape.
---------------------------------------------------------------------------
-TYPE     : BUG US4.006 : panahman : Complete
-NAME     : Cut/Copy/Paste
-PRIORITY : 1
-ESTIMATE : 1 hour    ACTUAL : 2 hours
-ISSUE    : Users are able to cut shapes/lines, paste or copy them (if they want to duplicate).
-           We will utilize a central stock so when users cut, that element is removed from the
-           stack, if something is pasted, we will add in on top of the stack.
+           adding a new shape. Users are able to cut shapes/lines, paste or copy them (if they want to duplicate).
+           We will utilize a central stock so when users cut, that element is removed from the stack, if something
+           is pasted, we will add in on top of the stack.
 --------------------------------------------------------------------------
