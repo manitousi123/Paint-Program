@@ -11,6 +11,16 @@ Description:
 Reference: 
 	(list of the BUG/US involved in creating this feature)
 --------------------------------------------------------------------------------
+FeatureName: Undo/Redo/Clear
+
+Description: 
+	Users are able to undo/redo actions. To address this we will create a stack
+	which keeps track of each drawing of a shape or line the user made.
+
+
+Reference: 
+	(list of the BUG/US involved in creating this feature)
+--------------------------------------------------------------------------------
 FeatureName: Text feature
 
 Description:
@@ -20,11 +30,38 @@ Description:
 Reference:
 	(list of the BUG/US involved in creating this feature)
 --------------------------------------------------------------------------------
-FeatureName: Fixing wierd scribble method
+FeatureName: Fixing weird scribble method
 
 Description:
 	Currently, the straight line drawing method on the paint panel does nothing, we need
 	to address this feature and do something with it.
+
+
+Reference:
+	(list of the BUG/US involved in creating this feature)
+--------------------------------------------------------------------------------
+FeatureName: arrow tool drawing method
+
+Description:
+	Users can use an arrow tool to draw arrows, an additional tool.
+Reference:
+	(list of the BUG/US involved in creating this feature)
+--------------------------------------------------------------------------------
+FeatureName: Zooming in and out
+
+Description:
+	Users should be able to zoom in and out of their canvas view. This can help users with
+	weak eyes or smaller monitors have a better experience using our app.
+
+
+Reference:
+	(list of the BUG/US involved in creating this feature)
+--------------------------------------------------------------------------------
+FeatureName: Keyboard controls
+
+Description:
+	Users can paint using only their keyboard for users who cannot use a mouse due to
+	disability reasons.
 
 
 Reference:
@@ -35,6 +72,5 @@ Possible features (to address accessibility):
 - color-blind selector
 - zooming in and out
 - fix so that when in fullscreen we can actually draw with a decent sized canvas
-- add feature so that users can save as a png?
-- add drawing templates to guide un experienced users
+- add feature so that users can save as a png? (not accesibility, nice to have, implement only if it is easy to do.)
 ...

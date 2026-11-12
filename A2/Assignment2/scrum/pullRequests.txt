@@ -2,3 +2,8 @@ BUG3.004 author:panahman puller:ibrah825 status:Complete
 US3.005 author:ibrah825 puller:panahman status:Complete
 US3.006 author:ibrah825 puller:panahman status:Complete
 US3.007 author:ibrah825 puller:panahman status:Complete
+US4.001 author:ibrah825 puller:panahman status:Complete
+US4.002 author:ibrah825 puller:panahman status:Complete
+US4.003 author:ibrah825 puller:panahman status:Complete
+US4.004 author:ibrah825 puller:panahman status:Complete
+US4.005 author: panahman puller:? status:inProcess

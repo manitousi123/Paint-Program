@@ -5,6 +5,7 @@ import javafx.event.EventHandler;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
 
@@ -43,7 +44,9 @@ public class ShapeChooserPanel extends GridPane
                 tools.put("Square", new SquareTool(model));
                 tools.put("Triangle",  new TriangleTool(model));
                 tools.put("Squiggle", new SquiggleTool(model));
-                tools.put("Polyline", new DrawingTool() {});
+                tools.put("Line", new LineTool(model));
+                tools.put("Arrow", new ArrowTool(model));
+                tools.put("Text", view.getTextTool());
                 tools.put("Oval", new OvalTool(model));
 
                 int row = 0;
@@ -56,6 +59,7 @@ public class ShapeChooserPanel extends GridPane
                         button.setMinWidth(BUTTON_MIN_WIDTH);
                         button.setId(label);
                         button.setAccessibleText(label);
+                        button.setTooltip(new Tooltip(label));
 
                         // Associate the button with its drawing strategy.
                         button.setUserData(entry.getValue());
@@ -115,12 +119,18 @@ public class ShapeChooserPanel extends GridPane
                                 graphics.strokeOval(5,6,38,20);
                                 break;
 
-                        case "Polyline":
+                        case "Text":
+                                graphics.setFill(Color.BLACK);
+                                graphics.fillText("T", 20, 23);
+                                break;
+                        case "Arrow":
+                                graphics.strokeLine(5, 26, 43, 6);
                                 graphics.strokePolyline(
-                                        new double[]{4, 16, 29, 44},
-                                        new double[]{25, 6, 25, 8},
-                                        4
-                                );
+                                        new double[]{30, 43, 37},
+                                        new double[]{6, 6, 18}, 3);
+                                break;
+                        case "Line":
+                                graphics.strokeLine(5, 26, 43, 6);
                                 break;
 
                         default:
