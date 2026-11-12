@@ -139,5 +139,6 @@ Nov 11,2026
 Nov 12,2026
 	What I did yesterday: Update backlog text files
 	What I will do today: accept teammates pull requests and implement the copy/paste/cut methods.
-	Obstacles I face:
+	Obstacles I face: getting the select and drag to work, making the outline to work correctly for non-rectangular
+	                  shapes
 
