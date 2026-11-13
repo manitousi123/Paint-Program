@@ -55,7 +55,7 @@ Description:
 
 
 Reference:
-	(list of the BUG/US involved in creating this feature)
+	US4.007
 --------------------------------------------------------------------------------
 FeatureName: Keyboard controls
 

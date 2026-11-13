@@ -6,8 +6,21 @@
 # Sprint 4 Backlog UserStories go below
 
 --------------------------------------------------------------------------
+TYPE     : USER STORY US4.007 : ibrah825 : InProgress
+NAME     : Zoom controls
+PRIORITY : 1
+ESTIMATE : Not recorded    ACTUAL : Not recorded
+AS A     : user
+I WANT   : To choose a canvas zoom from 25% to 400%, zoom in or out,
+           and reset to 100%. Enlarged drawings can be scrolled without
+           changing their saved coordinates or drawing settings.
+SO THAT  : I can see details more clearly and draw accurately while zoomed.
+--------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------
 TYPE     : BUG US4.001 : ibrah825 : inProgress
-NAME     : Zoom in and out
+NAME     : Straight line tool
 PRIORITY : 1
 ESTIMATE : 1 hour    ACTUAL : 2 hours
 ISSUE    : explanation goes here...
