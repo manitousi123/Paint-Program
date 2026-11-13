@@ -14,6 +14,20 @@ public class Arrow extends Line {
         return new Arrow(new Point(start.x + dx, start.y + dy), new Point(end.x + dx, end.y + dy), getStyle());
     }
 
+    /** Select the shaft or either visible arrowhead segment. */
+    @Override
+    public boolean contains(Point point) {
+        if (super.contains(point)) { return true; }
+        double[][] head = headPoints();
+        if (head == null) { return false; }
+        double reach = getStyle().getLineWidth() / 2 + HIT_TOLERANCE;
+        Point tip = getEnd();
+        Point firstBarb = new Point(head[0][0], head[1][0]);
+        Point secondBarb = new Point(head[0][2], head[1][2]);
+        return Shape.distanceToSegment(point, firstBarb, tip) <= reach
+                || Shape.distanceToSegment(point, tip, secondBarb) <= reach;
+    }
+
     /** The line's box, grown to include the arrowhead's two barbs. */
     @Override
     public Bounds getBounds() {
