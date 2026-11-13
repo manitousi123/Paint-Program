@@ -1,5 +1,7 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.scene.canvas.GraphicsContext;
 
 /**
@@ -27,6 +29,17 @@ public class Rectangle implements Shape {
 
     public void setC2(Point c2) {
         this.c2 = c2;
+    }
+
+    @Override
+    public Bounds getBounds() {
+        return new BoundingBox(Math.min(c1.x, c2.x), Math.min(c1.y, c2.y),
+                Math.abs(c2.x - c1.x), Math.abs(c2.y - c1.y));
+    }
+
+    @Override
+    public Shape copy(double dx, double dy) {
+        return new Rectangle(new Point(c1.x + dx, c1.y + dy), new Point(c2.x + dx, c2.y + dy), style);
     }
 
     @Override

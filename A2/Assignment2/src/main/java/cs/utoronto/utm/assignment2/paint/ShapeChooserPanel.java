@@ -39,6 +39,7 @@ public class ShapeChooserPanel extends GridPane
                 PaintModel model = view.getPaintModel();
 
                 Map<String, DrawingTool> tools = new LinkedHashMap<>();
+                tools.put("Select", new SelectTool(model));
                 tools.put("Circle", new CircleTool(model));
                 tools.put("Rectangle", new RectangleTool(model));
                 tools.put("Square", new SquareTool(model));
@@ -86,6 +87,11 @@ public class ShapeChooserPanel extends GridPane
                 graphics.setLineWidth(ICON_LINE_WIDTH);
 
                 switch (mode) {
+                        case "Select":
+                                // Dashed box, like the selection outline on the canvas.
+                                graphics.setLineDashes(4, 3);
+                                graphics.strokeRect(8, 5, 32, 22);
+                                break;
                         case "Circle":
                                 graphics.strokeOval(12, 4, 24, 24);
                                 break;

@@ -1,5 +1,7 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.scene.canvas.GraphicsContext;
 
 public class Square implements Shape {
@@ -38,6 +40,16 @@ public class Square implements Shape {
     /** Top edge; flips above c1 when dragging up. */
     public double getY() {
         return c2.y >= c1.y ? c1.y : c1.y - getSide();
+    }
+
+    @Override
+    public Bounds getBounds() {
+        return new BoundingBox(getX(), getY(), getSide(), getSide());
+    }
+
+    @Override
+    public Shape copy(double dx, double dy) {
+        return new Square(new Point(c1.x + dx, c1.y + dy), new Point(c2.x + dx, c2.y + dy), style);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package cs.utoronto.utm.assignment2.paint;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.scene.canvas.GraphicsContext;
 
 /**
@@ -36,6 +38,17 @@ public class Triangle implements Shape {
     /** Y coordinates of the three vertices, matching getXPoints(). */
     public double[] getYPoints() {
         return new double[]{c1.y, c2.y, c2.y};
+    }
+
+    @Override
+    public Bounds getBounds() {
+        return new BoundingBox(Math.min(c1.x, c2.x), Math.min(c1.y, c2.y),
+                Math.abs(c2.x - c1.x), Math.abs(c2.y - c1.y));
+    }
+
+    @Override
+    public Shape copy(double dx, double dy) {
+        return new Triangle(new Point(c1.x + dx, c1.y + dy), new Point(c2.x + dx, c2.y + dy), style);
     }
 
     @Override
