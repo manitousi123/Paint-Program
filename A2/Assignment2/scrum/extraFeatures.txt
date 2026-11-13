@@ -72,5 +72,5 @@ Possible features (to address accessibility):
 - color-blind selector
 - zooming in and out
 - fix so that when in fullscreen we can actually draw with a decent sized canvas
-- add feature so that users can save as a png? (not accesibility, nice to have, implement only if it is easy to do.)
+- dark mode for the UI
 ...
