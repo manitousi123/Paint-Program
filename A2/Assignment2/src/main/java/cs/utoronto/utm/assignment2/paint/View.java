@@ -33,7 +33,8 @@ public class View implements EventHandler<ActionEvent> {
             root.setBottom(new VBox(
                     new DrawingSettingsPanel(this.paintModel),
                     new TextSettingsPanel(this.textTool),
-                    new KeyboardControlsPanel(this.paintPanel.getKeyboardController())));
+                    new KeyboardControlsPanel(this.paintPanel.getKeyboardController()),
+                    new ZoomControlsPanel(this.paintPanel)));
             stage.setWidth(900);
             stage.setHeight(680);
             Scene scene = new Scene(root);
