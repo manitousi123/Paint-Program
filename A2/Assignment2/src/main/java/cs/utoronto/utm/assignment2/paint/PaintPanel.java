@@ -13,6 +13,7 @@ public class PaintPanel extends Canvas implements Observer {
     private final PaintModel model;
     private final KeyboardDrawingController keyboardController;
     private DrawingTool tool;
+    private double zoom = 1;
     public PaintPanel(PaintModel model) {
         super(DRAWING_WIDTH, DRAWING_HEIGHT);
         this.model = model;
@@ -26,15 +27,28 @@ public class PaintPanel extends Canvas implements Observer {
         setOnMousePressed(event -> {
             keyboardController.cancelStroke();
             requestFocus();
-            startDrawing(new Point(event.getX(), event.getY()));
+            startDrawing(drawingPoint(event.getX(), event.getY()));
         });
-        setOnMouseDragged(event -> continueDrawing(new Point(event.getX(), event.getY())));
-        setOnMouseReleased(event -> finishDrawing(new Point(event.getX(), event.getY())));
+        setOnMouseDragged(event -> continueDrawing(drawingPoint(event.getX(), event.getY())));
+        setOnMouseReleased(event -> finishDrawing(drawingPoint(event.getX(), event.getY())));
     }
     public KeyboardDrawingController getKeyboardController() { return keyboardController; }
     public double getDrawingWidth() { return DRAWING_WIDTH; }
     public double getDrawingHeight() { return DRAWING_HEIGHT; }
-    public double getZoom() { return 1; }
+    public double getZoom() { return zoom; }
+    public void setZoom(double zoom) {
+        if (!Double.isFinite(zoom) || zoom < 0.25 || zoom > 4) {
+            throw new IllegalArgumentException("Zoom must be between 25% and 400%");
+        }
+        this.zoom = zoom;
+        setWidth(DRAWING_WIDTH * zoom);
+        setHeight(DRAWING_HEIGHT * zoom);
+        redraw();
+    }
+    private Point drawingPoint(double x, double y) {
+        return new Point(Math.max(0, Math.min(DRAWING_WIDTH - 1, x / zoom)),
+                Math.max(0, Math.min(DRAWING_HEIGHT - 1, y / zoom)));
+    }
     public void startDrawing(Point point) {
         tool.cancel();
         tool.mousePressed(point);
@@ -65,11 +79,15 @@ public class PaintPanel extends Canvas implements Observer {
     public void update(Observable observable, Object argument) { redraw(); }
     private void redraw() {
         GraphicsContext graphics = getGraphicsContext2D();
+        graphics.setTransform(1, 0, 0, 1, 0, 0);
         graphics.clearRect(0, 0, getWidth(), getHeight());
+        graphics.save();
+        graphics.scale(zoom, zoom);
         for (Shape shape : model.getShapes()) { shape.draw(graphics); }
         drawSelection(graphics);
         graphics.save();
         tool.drawPreview(graphics);
+        graphics.restore();
         graphics.restore();
     }
     /** Dashed box around the selected shape, drawn on top of everything. */

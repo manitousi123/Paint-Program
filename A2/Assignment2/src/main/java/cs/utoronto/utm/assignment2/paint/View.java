@@ -37,25 +37,26 @@ public class View implements EventHandler<ActionEvent>, Observer {
         this.paintPanel = new PaintPanel(this.paintModel);
         this.shapeChooserPanel = new ShapeChooserPanel(this);
 
-        BorderPane root = new BorderPane();
-        root.setTop(createMenuBar());
-        root.setCenter(new CanvasViewport(this.paintPanel));
-        root.setLeft(this.shapeChooserPanel);
-        root.setBottom(new VBox(
-                new DrawingSettingsPanel(this.paintModel),
-                new TextSettingsPanel(this.textTool),
-                new KeyboardControlsPanel(this.paintPanel.getKeyboardController())));
+            BorderPane root = new BorderPane();
+            root.setTop(createMenuBar());
+            root.setCenter(new CanvasViewport(this.paintPanel));
+            root.setLeft(this.shapeChooserPanel);
+            root.setBottom(new VBox(
+                    new DrawingSettingsPanel(this.paintModel),
+                    new TextSettingsPanel(this.textTool),
+                    new KeyboardControlsPanel(this.paintPanel.getKeyboardController()),
+                    new ZoomControlsPanel(this.paintPanel)));
 
-        this.paintModel.addObserver(this);
-        updateEditMenu();
+            this.paintModel.addObserver(this);
+            updateEditMenu();
 
-        stage.setWidth(900);
-        stage.setHeight(680);
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.setTitle("Paint");
-        stage.show();
-    }
+            stage.setWidth(900);
+            stage.setHeight(680);
+            Scene scene = new Scene(root);
+            stage.setScene(scene);
+            stage.setTitle("Paint");
+            stage.show();
+        }
 
     public TextTool getTextTool() {
         return textTool;
