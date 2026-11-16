@@ -19,6 +19,7 @@ public class TextTool implements DrawingTool {
     private final Deque<Edit> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
     private record Edit(TextShape shape, int anchor, int caret) {}
     private Shape original;
+    private ErasedShape draftMask;
     private Affine draftTransform = new Affine();
     private Point anchor;
     private Color textColour;
@@ -40,6 +41,7 @@ public class TextTool implements DrawingTool {
     public boolean isEditing() { return editing.get(); }
     public static TextShape textSource(Shape shape) {
         Shape source = TransformedShape.sourceOf(shape);
+        if (source instanceof ErasedShape erased) { source = erased.getSource(); }
         return source instanceof TextShape text ? text : null;
     }
     public Affine getDraftTransform() { return new Affine(draftTransform); }
@@ -158,6 +160,7 @@ public class TextTool implements DrawingTool {
         model.select(null);
         if (text != null) {
             original = hit;
+            draftMask = source instanceof ErasedShape erased ? erased : null;
             draftTransform = TransformedShape.transformOf(hit);
             textColour = text.getStyle().getColor();
             format.set(text.getFormat());
@@ -166,7 +169,8 @@ public class TextTool implements DrawingTool {
             resizeBox(bounds.getMinX(), bounds.getMinY(), Math.max(64, bounds.getWidth()), Math.max(40, bounds.getHeight()));
         } else {
             original = null;
-                draftTransform = new Affine();
+            draftMask = null;
+            draftTransform = new Affine();
             draft.set(new TextShape(point, "", 220, 100, format.get(), getDrawingStyle()));
             resizeBox(point.x, point.y, 220, 100);
         }
@@ -194,9 +198,11 @@ public class TextTool implements DrawingTool {
         TextShape completed = draft.get();
         Shape previous = original;
         Affine transform = draftTransform;
+        ErasedShape mask = draftMask;
         cancel();
         if (completed == null) { return; }
-        Shape saved = transform.isIdentity() ? completed : new TransformedShape(completed, transform);
+        Shape content = mask == null ? completed : mask.withSource(completed);
+        Shape saved = transform.isIdentity() ? content : new TransformedShape(content, transform);
         if (previous != null && completed == textSource(previous)) {
             model.select(previous);
         } else if (completed.getText().isBlank()) {
@@ -208,6 +214,7 @@ public class TextTool implements DrawingTool {
     @Override
     public void cancel() {
         original = null; anchor = null;
+        draftMask = null;
         undo.clear(); redo.clear();
         editing.set(false); draft.set(null);
         draftTransform = new Affine();

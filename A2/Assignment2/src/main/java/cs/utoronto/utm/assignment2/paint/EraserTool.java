@@ -1,15 +1,16 @@
 package cs.utoronto.utm.assignment2.paint;
 
-import javafx.scene.SnapshotParameters;
-import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javafx.geometry.BoundingBox;
 
-/** A white eraser brush; each stroke is one undoable change. */
+/** Removes painted pixels from affected objects; each stroke is one undoable change. */
 public class EraserTool implements DrawingTool {
     private final PaintModel model;
     private final List<Point> points = new ArrayList<>();
@@ -49,14 +50,14 @@ public class EraserTool implements DrawingTool {
         minY = Math.max(0, Math.floor(minY - size / 2 - 1));
         maxX = Math.min(areaWidth, Math.ceil(maxX + size / 2 + 1));
         maxY = Math.min(areaHeight, Math.ceil(maxY + size / 2 + 1));
-        Canvas patch = new Canvas(Math.max(1, maxX - minX), Math.max(1, maxY - minY));
-        patch.getGraphicsContext2D().translate(-minX, -minY);
-        drawPreview(patch.getGraphicsContext2D());
-        SnapshotParameters parameters = new SnapshotParameters();
-        parameters.setFill(Color.TRANSPARENT);
-        RasterShape erased = new RasterShape(minX, minY, patch.snapshot(parameters, null));
+        var bounds = new BoundingBox(minX, minY, Math.max(1, maxX - minX), Math.max(1, maxY - minY));
+        Map<Shape, Shape> replacements = new LinkedHashMap<>();
+        for (Shape shape : model.getShapes()) {
+            Shape erased = ErasedShape.erase(shape, bounds, this::drawPreview);
+            if (erased != shape) { replacements.put(shape, erased); }
+        }
         points.clear();
-        model.addShape(erased);
+        model.replaceShapes(replacements);
     }
 
     @Override
