@@ -27,8 +27,13 @@ I WANT   : To undo my last actions and redo them after undoing, and to
 SO THAT  : I can fix mistakes quickly, rearrange my drawing, and duplicate
            elements without redrawing them.
 --------------------------------------------------------------------------
-
-
+--------------------------------------------------------------------------
+TYPE     : BUG US4.013 : panahman : Complete
+NAME     : Adding java docs
+PRIORITY : 1
+ESTIMATE : 1 hour    ACTUAL : 1 hours
+ISSUE    : updating our code to match the rubrics needs.
+--------------------------------------------------------------------------
 
 --------------------------------------------------------------------------
 TYPE     : BUG US4.001 : ibrah825 : inProgress
