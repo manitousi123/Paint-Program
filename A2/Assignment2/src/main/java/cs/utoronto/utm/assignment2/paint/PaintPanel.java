@@ -1,6 +1,5 @@
 package cs.utoronto.utm.assignment2.paint;
 import javafx.geometry.Rectangle2D;
-import javafx.geometry.Bounds;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
@@ -19,6 +18,8 @@ public class PaintPanel extends Canvas implements Observer {
     private final PaintModel model;
     private final KeyboardDrawingController keyboardController;
     private DrawingTool tool;
+    private final SelectionOverlay selectionOverlay;
+    private Shape transformOriginal, transformPreview;
     private double drawingWidth = DRAWING_WIDTH;
     private double drawingHeight = DRAWING_HEIGHT;
     private final ReadOnlyDoubleWrapper zoom = new ReadOnlyDoubleWrapper(1);
@@ -27,6 +28,7 @@ public class PaintPanel extends Canvas implements Observer {
         this.model = model;
         this.tool = new CircleTool(model);
         this.keyboardController = new KeyboardDrawingController(this);
+        this.selectionOverlay = new SelectionOverlay(model, this);
         model.addObserver(this);
         setId("paintCanvas");
         setFocusTraversable(true);
@@ -47,6 +49,12 @@ public class PaintPanel extends Canvas implements Observer {
         setOnMouseReleased(event -> {
             if (event.getButton() == MouseButton.PRIMARY) { finishDrawing(drawingPoint(event.getX(), event.getY())); }
         });
+    }
+    public SelectionOverlay getSelectionOverlay() { return selectionOverlay; }
+    public boolean isEditingShape(Shape shape) { return tool.hidesShape(shape); }
+    public boolean isTextTool() { return tool instanceof TextTool; }
+    public void previewTransform(Shape original, Shape preview) {
+        transformOriginal = original; transformPreview = preview; redraw();
     }
     public KeyboardDrawingController getKeyboardController() { return keyboardController; }
     public double getDrawingWidth() { return drawingWidth; }
@@ -116,6 +124,7 @@ public class PaintPanel extends Canvas implements Observer {
                 Math.max(0, Math.min(drawingHeight - 1, y / getZoom())));
     }
     public void startDrawing(Point point) {
+        model.select(null);
         tool.mousePressed(point);
         redraw();
     }
@@ -128,6 +137,7 @@ public class PaintPanel extends Canvas implements Observer {
         redraw();
     }
     public void cancelDrawing() {
+        selectionOverlay.cancel();
         tool.cancel();
         redraw();
     }
@@ -150,25 +160,15 @@ public class PaintPanel extends Canvas implements Observer {
         graphics.save();
         graphics.scale(getZoom(), getZoom());
         for (Shape shape : model.getShapes()) {
-            if (!tool.hidesShape(shape)) { shape.draw(graphics); }
+            if (!tool.hidesShape(shape)) {
+                if (shape == transformOriginal && transformPreview != null) { transformPreview.draw(graphics); }
+                else { shape.draw(graphics); }
+            }
         }
-        drawSelection(graphics);
         graphics.save();
         tool.drawPreview(graphics);
         graphics.restore();
         graphics.restore();
-    }
-    /** Dashed box around the selected shape, drawn on top of everything. */
-    private void drawSelection(GraphicsContext graphics) {
-        Shape selected = model.getSelected();
-        if (selected == null) { return; }
-        Bounds b = selected.getBounds();
-        double pad = 3;
-        graphics.save();
-        graphics.setStroke(Color.DODGERBLUE);
-        graphics.setLineWidth(1);
-        graphics.setLineDashes(4, 4);
-        graphics.strokeRect(b.getMinX() - pad, b.getMinY() - pad, b.getWidth() + 2 * pad, b.getHeight() + 2 * pad);
-        graphics.restore();
+        if (selectionOverlay != null) { selectionOverlay.refresh(); }
     }
 }

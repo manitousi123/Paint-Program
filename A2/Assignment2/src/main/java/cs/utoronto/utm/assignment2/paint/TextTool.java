@@ -39,7 +39,8 @@ public class TextTool implements DrawingTool {
     public ReadOnlyBooleanProperty editingProperty() { return editing; }
     public boolean isEditing() { return editing.get(); }
     public static TextShape textSource(Shape shape) {
-        return shape instanceof TextShape value ? value : null;
+        Shape source = TransformedShape.sourceOf(shape);
+        return source instanceof TextShape text ? text : null;
     }
     public Affine getDraftTransform() { return new Affine(draftTransform); }
     public int getCaret() { return caret.get(); }
@@ -152,11 +153,12 @@ public class TextTool implements DrawingTool {
     public void mousePressed(Point point) {
         commit();
         Shape hit = model.shapeAt(point);
+        Shape source = TransformedShape.sourceOf(hit);
         TextShape text = textSource(hit);
         model.select(null);
         if (text != null) {
             original = hit;
-            draftTransform = new Affine();
+            draftTransform = TransformedShape.transformOf(hit);
             textColour = text.getStyle().getColor();
             format.set(text.getFormat());
             draft.set(text);
@@ -194,7 +196,7 @@ public class TextTool implements DrawingTool {
         Affine transform = draftTransform;
         cancel();
         if (completed == null) { return; }
-        Shape saved = completed;
+        Shape saved = transform.isIdentity() ? completed : new TransformedShape(completed, transform);
         if (previous != null && completed == textSource(previous)) {
             model.select(previous);
         } else if (completed.getText().isBlank()) {

@@ -36,6 +36,7 @@ public class PaintModel extends Observable {
 
     /** Adds a new shape on top of the drawing. Can be undone. */
     public void addShape(Shape shape) {
+        selected = shape;
         run(new AddShapeCommand(shapes, shape));
     }
 
