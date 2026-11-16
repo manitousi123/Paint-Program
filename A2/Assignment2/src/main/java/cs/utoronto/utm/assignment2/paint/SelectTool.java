@@ -57,6 +57,9 @@ public class SelectTool implements DrawingTool {
     }
 
     @Override
+    public boolean hidesShape(Shape shape) { return preview != null && shape == model.getSelected(); }
+
+    @Override
     public void cancel() {
         dragStart = null;
         preview = null;
