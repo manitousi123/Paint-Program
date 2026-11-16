@@ -35,6 +35,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
     private PaintModel paintModel;
     private final TextTool textTool;
     private PaintPanel paintPanel;
+    private final TextBoxEditor textEditor;
     private ShapeChooserPanel shapeChooserPanel;
 
     // Edit menu items that are greyed out when they would do nothing.
@@ -49,14 +50,23 @@ public class View implements EventHandler<ActionEvent>, Observer {
     public View(PaintModel model, Stage stage) {
         this.paintModel = model;
         this.textTool = new TextTool(model);
+        model.currentStyleProperty().addListener((observable, previous, current) -> {
+            if (!previous.getColor().equals(current.getColor())) { textTool.setColour(current.getColor()); }
+        });
 
         this.paintPanel = new PaintPanel(this.paintModel);
+        this.textEditor = new TextBoxEditor(this.textTool, this.paintPanel);
+        this.textTool.draftProperty().addListener(observable -> {
+            this.paintPanel.update(model, null); updateEditMenu();
+        });
+        this.textTool.editingProperty().addListener(observable -> updateEditMenu());
+        this.textEditor.getTextArea().selectedTextProperty().addListener(observable -> updateEditMenu());
         this.shapeChooserPanel = new ShapeChooserPanel(this);
 
             BorderPane root = new BorderPane();
             root.getStyleClass().add("paint-root");
             HBox ribbon = new HBox(this.shapeChooserPanel,
-                    new DrawingSettingsPanel(this.paintModel));
+                    new DrawingSettingsPanel(this.paintModel, this.textTool));
             ToggleButton darkMode = new ToggleButton("Dark mode");
             darkMode.setId("darkModeToggle");
             darkMode.setAccessibleText("Dark mode");
@@ -82,8 +92,8 @@ public class View implements EventHandler<ActionEvent>, Observer {
                     new KeyboardControlsPanel(this.paintPanel.getKeyboardController()));
             viewControls.getStyleClass().add("view-controls");
             root.setTop(new VBox(createQuickAccessBar(), ribbonScroller, viewControls,
-                    new TextSettingsPanel(this.textTool)));
-            root.setCenter(new CanvasViewport(this.paintPanel));
+                    new TextSettingsPanel(this.textTool, this.textEditor)));
+            root.setCenter(new CanvasViewport(this.paintPanel, this.textEditor));
             root.setBottom(createStatusBar());
 
             this.paintModel.addObserver(this);
@@ -176,6 +186,8 @@ public class View implements EventHandler<ActionEvent>, Observer {
      * Passes the selected drawing strategy to the drawing surface.
      */
     public void setTool(DrawingTool tool) {
+        this.textTool.commit();
+        this.textTool.setSelected(tool == this.textTool);
         this.paintPanel.setTool(tool);
     }
 
@@ -240,11 +252,13 @@ public class View implements EventHandler<ActionEvent>, Observer {
     /** Greys out Edit actions that would currently do nothing. */
     private void updateEditMenu() {
         if (clearItem == null) { return; }
-        cutItem.setDisable(!paintModel.hasSelection());
-        copyItem.setDisable(!paintModel.hasSelection());
-        pasteItem.setDisable(!paintModel.canPaste());
-        if (undoButton != null) { undoButton.setDisable(!paintModel.canUndo()); }
-        if (redoButton != null) { redoButton.setDisable(!paintModel.canRedo()); }
+        boolean editing = textTool.isEditing();
+        boolean selectedText = !textEditor.getTextArea().getSelectedText().isEmpty();
+        cutItem.setDisable(editing ? !selectedText : !paintModel.hasSelection());
+        copyItem.setDisable(editing ? !selectedText : !paintModel.hasSelection());
+        pasteItem.setDisable(editing ? !Clipboard.getSystemClipboard().hasString() : !paintModel.canPaste());
+        if (undoButton != null) { undoButton.setDisable(editing ? !textTool.canUndoEdit() : !paintModel.canUndo()); }
+        if (redoButton != null) { redoButton.setDisable(editing ? !textTool.canRedoEdit() : !paintModel.canRedo()); }
         clearItem.setDisable(!paintModel.canClear());
     }
 
@@ -260,6 +274,16 @@ public class View implements EventHandler<ActionEvent>, Observer {
     }
 
     public void executeCommand(String command) {
+        if (textTool.isEditing()) {
+            switch (command) {
+                case "Undo" -> { textTool.undoEdit(); updateEditMenu(); return; }
+                case "Redo" -> { textTool.redoEdit(); updateEditMenu(); return; }
+                case "Cut" -> { textEditor.getTextArea().cut(); updateEditMenu(); return; }
+                case "Copy" -> { textEditor.getTextArea().copy(); updateEditMenu(); return; }
+                case "Paste" -> { textEditor.getTextArea().paste(); updateEditMenu(); return; }
+                default -> textTool.commit();
+            }
+        }
         if (command.equals("Undo") || command.equals("Redo") || command.equals("Clear")) {
             paintPanel.getKeyboardController().cancelStroke();
             paintPanel.cancelDrawing();

@@ -47,6 +47,13 @@ public class PaintModel extends Observable {
         run(new RemoveShapeCommand(shapes, shape));
     }
 
+    /** Replace an edited shape in its current layer; one undo restores it. */
+    public void replaceShape(Shape original, Shape replacement) {
+        if (!shapes.contains(original) || original == replacement) { return; }
+        if (selected == original) { selected = replacement; }
+        run(new ReplaceShapeCommand(shapes, original, replacement));
+    }
+
     /** Reverses the most recent command and keeps it so it can be redone. */
     public void undo() {
         if (undoStack.isEmpty()) {
