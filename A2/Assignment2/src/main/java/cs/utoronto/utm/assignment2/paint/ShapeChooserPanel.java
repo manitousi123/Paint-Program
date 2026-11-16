@@ -2,169 +2,120 @@ package cs.utoronto.utm.assignment2.paint;
 
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.canvas.GraphicsContext;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
+import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-import javafx.scene.paint.Color;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+/** Selection, drawing tools and a compact scrollable shape gallery. */
+public class ShapeChooserPanel extends HBox implements EventHandler<ActionEvent> {
+    private final View view;
+    private Button selectedButton;
 
-/**
- * Displays tool icons and associates each button with a drawing strategy.
- */
-public class ShapeChooserPanel extends GridPane
-        implements EventHandler<ActionEvent> {
+    public ShapeChooserPanel(View view) {
+        this.view = view;
+        PaintModel model = view.getPaintModel();
+        PaintPanel panel = view.getPaintPanel();
+        setAlignment(Pos.CENTER_LEFT);
+        setId("drawingRibbon");
+        Button select = modeButton("Select", "Select and move shapes", new SelectTool(model));
+        select.setText("Selection");
+        select.setAccessibleText("Selection");
+        select.setPrefSize(80, 66);
+        VBox selection = category("Selection", select);
 
-        private final View view;
+        GridPane tools = new GridPane();
+        tools.setHgap(3); tools.setVgap(3);
+        tools.add(namedTool("Fill", "Fill bucket", "Fill a connected area with the current colour", new FillTool(model, panel)), 0, 0);
+        tools.add(namedTool("Dropper", "Color selector", "Pick a colour from the drawing", new DropperTool(model, panel)), 1, 0);
+        tools.add(namedTool("Text", "Text", "Place and edit a text box", view.getTextTool()), 2, 0);
+        tools.add(namedTool("Eraser", "Eraser", "White eraser; width setting changes its size", new EraserTool(model)), 0, 1);
+        tools.add(namedTool("Zoom", "Zoom", "Click to zoom in; right-click to zoom out", new ZoomTool(panel)), 1, 1);
 
-        private static final double BUTTON_MIN_WIDTH = 100;
-        private static final double ICON_WIDTH = 48;
-        private static final double ICON_HEIGHT = 32;
-        private static final double ICON_LINE_WIDTH = 2;
+        Button freeDraw = shapeButton("Squiggle", "Draw a freehand stroke", new SquiggleTool(model));
+        freeDraw.setAccessibleText("Free draw");
+        freeDraw.setPrefSize(76, 66);
 
-        private static final String NORMAL_STYLE =
-                "-fx-border-color: transparent; -fx-border-width: 2;";
-
-        private static final String SELECTED_STYLE =
-                "-fx-border-color: black; -fx-border-width: 2;";
-
-        private Button selectedButton;
-
-        public ShapeChooserPanel(View view) {
-                this.view = view;
-
-                PaintModel model = view.getPaintModel();
-
-                Map<String, DrawingTool> tools = new LinkedHashMap<>();
-                tools.put("Select", new SelectTool(model));
-                tools.put("Circle", new CircleTool(model));
-                tools.put("Rectangle", new RectangleTool(model));
-                tools.put("Square", new SquareTool(model));
-                tools.put("Triangle",  new TriangleTool(model));
-                tools.put("Squiggle", new SquiggleTool(model));
-                tools.put("Line", new LineTool(model));
-                tools.put("Arrow", new ArrowTool(model));
-                tools.put("Text", view.getTextTool());
-                tools.put("Oval", new OvalTool(model));
-
-                int row = 0;
-
-                for (Map.Entry<String, DrawingTool> entry : tools.entrySet()) {
-                        String label = entry.getKey();
-
-                        Button button = new Button();
-                        button.setGraphic(createIcon(label));
-                        button.setMinWidth(BUTTON_MIN_WIDTH);
-                        button.setId(label);
-                        button.setAccessibleText(label);
-                        button.setTooltip(new Tooltip(label));
-
-                        // Associate the button with its drawing strategy.
-                        button.setUserData(entry.getValue());
-
-                        button.setStyle(NORMAL_STYLE);
-                        button.setOnAction(this);
-                        this.add(button, 0, row++);
-
-                        if (label.equals("Circle")) {
-                                view.setTool(entry.getValue());
-                                selectButton(button);
-                        }
-                }
+        GridPane shapes = new GridPane();
+        shapes.setHgap(2); shapes.setVgap(2); shapes.setPadding(new Insets(3));
+        String[] names = {"Line", "Arrow", "Circle", "Rectangle", "Square", "Triangle", "Oval"};
+        DrawingTool[] strategies = {new LineTool(model), new ArrowTool(model), new CircleTool(model),
+                new RectangleTool(model), new SquareTool(model), new TriangleTool(model),
+                new OvalTool(model)};
+        for (int i = 0; i < names.length; i++) {
+            Button button = shapeButton(names[i], names[i], strategies[i]);
+            shapes.add(button, i % 3, i / 3);
+            if (names[i].equals("Circle")) { view.setTool(strategies[i]); selectButton(button); }
         }
+        ScrollPane gallery = new ScrollPane(shapes);
+        gallery.setId("shapeGallery");
+        gallery.getStyleClass().add("shape-gallery");
+        gallery.setPrefViewportWidth(115);
+        gallery.setPrefViewportHeight(66);
+        gallery.setMinSize(134, 72); gallery.setMaxSize(134, 72);
+        gallery.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        gallery.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        gallery.setAccessibleText("Shapes; scroll for more drawing modes");
+        getChildren().addAll(selection, category("Tools", tools), category("Free draw", freeDraw), category("Shapes", gallery));
+    }
 
-        /**
-         * Builds the visual icon for a tool button.
-         */
-        private Canvas createIcon(String mode) {
-                Canvas icon = new Canvas(ICON_WIDTH, ICON_HEIGHT);
-                GraphicsContext graphics = icon.getGraphicsContext2D();
+    private Button namedTool(String name, String label, String description, DrawingTool strategy) {
+        Button button = modeButton(name, description, strategy);
+        button.setText(label);
+        button.setAccessibleText(label);
+        button.setMinWidth(100);
+        button.setPrefWidth(100);
+        return button;
+    }
 
-                graphics.setStroke(Color.BLACK);
-                graphics.setLineWidth(ICON_LINE_WIDTH);
+    private Button shapeButton(String name, String description, DrawingTool strategy) {
+        Button button = modeButton(name, description, strategy);
+        button.setGraphic(ToolIcons.create(name));
+        return button;
+    }
 
-                switch (mode) {
-                        case "Select":
-                                // Dashed box, like the selection outline on the canvas.
-                                graphics.setLineDashes(4, 3);
-                                graphics.strokeRect(8, 5, 32, 22);
-                                break;
-                        case "Circle":
-                                graphics.strokeOval(12, 4, 24, 24);
-                                break;
+    private Button modeButton(String name, String description, DrawingTool strategy) {
+        Button button = new Button();
+        button.setId(name);
+        button.setAccessibleText(name);
+        button.setTooltip(new Tooltip(description));
+        button.setMinSize(34, 32); button.setPrefSize(34, 32);
+        button.getStyleClass().add("tool-button");
+        button.setUserData(strategy);
+        button.setOnAction(this);
+        return button;
+    }
 
-                        case "Rectangle":
-                                graphics.strokeRect(5, 6, 38, 20);
-                                break;
+    private VBox category(String title, Node content) {
+        VBox group = new VBox(4);
+        group.getStyleClass().add("ribbon-group");
+        group.setAlignment(Pos.TOP_CENTER);
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+        Label label = new Label(title);
+        label.getStyleClass().add("ribbon-label");
+        group.getChildren().addAll(content, spacer, label);
+        return group;
+    }
 
-                        case "Square":
-                                graphics.strokeRect(12, 4, 24, 24);
-                                break;
+    private void selectButton(Button button) {
+        if (selectedButton != null) { selectedButton.getStyleClass().remove("selected-tool"); }
+        selectedButton = button;
+        selectedButton.getStyleClass().add("selected-tool");
+    }
 
-                        case "Triangle":
-                                graphics.strokePolygon(
-                                        new double[]{24, 36, 12},
-                                        new double[]{4, 28, 28},
-                                        3
-                                );
-                                break;
-
-                        case "Squiggle":
-                                graphics.beginPath();
-                                graphics.moveTo(4, 22);
-                                graphics.bezierCurveTo(12, 2, 20, 2, 24, 16);
-                                graphics.bezierCurveTo(28, 30, 36, 30, 44, 10);
-                                graphics.stroke();
-                                break;
-
-                        case "Oval":
-                                // same height and w and pos from rect
-                                graphics.strokeOval(5,6,38,20);
-                                break;
-
-                        case "Text":
-                                graphics.setFill(Color.BLACK);
-                                graphics.fillText("T", 20, 23);
-                                break;
-                        case "Arrow":
-                                graphics.strokeLine(5, 26, 43, 6);
-                                graphics.strokePolyline(
-                                        new double[]{30, 43, 37},
-                                        new double[]{6, 6, 18}, 3);
-                                break;
-                        case "Line":
-                                graphics.strokeLine(5, 26, 43, 6);
-                                break;
-
-                        default:
-                                throw new IllegalArgumentException(
-                                        "Unknown drawing mode: " + mode
-                                );
-                }
-
-                return icon;
-        }
-
-        /**
-         * Highlights the current button and clears the previous highlight.
-         */
-        private void selectButton(Button button) {
-                if (selectedButton != null) {
-                        selectedButton.setStyle(NORMAL_STYLE);
-                }
-
-                selectedButton = button;
-                selectedButton.setStyle(SELECTED_STYLE);
-        }
-
-        @Override
-        public void handle(ActionEvent event) {
-                Button button = (Button) event.getSource();
-
-                view.setTool((DrawingTool) button.getUserData());
-                selectButton(button);
-        }
+    @Override
+    public void handle(ActionEvent event) {
+        Button button = (Button)event.getSource();
+        view.setTool((DrawingTool)button.getUserData());
+        selectButton(button);
+    }
 }

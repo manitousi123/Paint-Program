@@ -1,89 +1,111 @@
 package cs.utoronto.utm.assignment2.paint;
 
-import javafx.geometry.Insets;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- * Controls the settings used for new drawings.
- */
+/** Shape style controls and the shared top colour palette. */
 public class DrawingSettingsPanel extends HBox {
+    private final PaintModel model;
+    private final ColorPicker colour = new ColorPicker();
+    private final ComboBox<String> fill = new ComboBox<>();
+    private final ComboBox<Integer> width = new ComboBox<>();
+    private final Region current = new Region();
+    private final List<Button> swatches = new ArrayList<>();
+    private boolean updating;
 
     public DrawingSettingsPanel(PaintModel model) {
-        super(10);
-        setPadding(new Insets(8));
+        this.model = model;
+        setAlignment(Pos.CENTER_LEFT);
+        fill.getItems().addAll("Filled", "Outline");
+        fill.setId("fillStylePicker"); fill.setAccessibleText("Shape fill style");
+        fill.setPrefWidth(96);
+        width.getItems().addAll(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        width.setId("lineWidthPicker"); width.setAccessibleText("Line thickness and eraser size");
+        width.setPrefWidth(70);
+        GridPane style = new GridPane(); style.setHgap(6); style.setVgap(5);
+        style.addRow(0, new Label("Fill"), fill);
+        style.addRow(1, new Label("Width"), width);
+        VBox styleGroup = group("Style", style);
 
-        ColorPicker colorPicker =
-                new ColorPicker(model.getCurrentStyle().getColor());
-        colorPicker.setId("colorPicker");
-        colorPicker.setAccessibleText("Drawing colour");
-
-        Label colorLabel = new Label("Colour:");
-        colorLabel.setLabelFor(colorPicker);
-
-        colorPicker.setOnAction(event -> {
-            if (colorPicker.getValue() != null) {
-                model.setCurrentStyle(
-                        new DrawingStyle(
-                                colorPicker.getValue(),
-                                model.getCurrentStyle().isFilled(),
-                                model.getCurrentStyle().getLineWidth()
-                        )
-                );
-            }
-        });
-
-        ComboBox<String> fillStylePicker = new ComboBox<>();
-        fillStylePicker.getItems().addAll("Filled", "Outline");
-        fillStylePicker.setValue(
-                model.getCurrentStyle().isFilled() ? "Filled" : "Outline"
-        );
-        fillStylePicker.setId("fillStylePicker");
-        fillStylePicker.setAccessibleText("Fill style");
-
-        Label fillLabel = new Label("Fill:");
-        fillLabel.setLabelFor(fillStylePicker);
-
-        fillStylePicker.setOnAction(event -> {
-            if (fillStylePicker.getValue() != null) {
-                model.setCurrentStyle(
-                        new DrawingStyle(
-                                model.getCurrentStyle().getColor(),
-                                "Filled".equals(fillStylePicker.getValue()),
-                                model.getCurrentStyle().getLineWidth()
-                        )
-                );
-            }
-        });
-
-        ComboBox<Integer> lineWidthPicker = new ComboBox<>();
-        for (int width = 1; width <= 10; width++) {
-            lineWidthPicker.getItems().add(width);
+        GridPane palette = new GridPane(); palette.setHgap(3); palette.setVgap(4);
+        String[] values = {"#000000", "#777777", "#800000", "#ed1c24", "#ff7f27", "#fff200",
+                "#b5e61d", "#22b14c", "#00a2e8", "#3f48cc", "#7030a0", "#a349a4",
+                "#ffffff", "#c3c3c3", "#b97a57", "#ffaec9", "#ffc90e", "#efe4b0",
+                "#d9f292", "#99d9ba", "#b5e1ed", "#99b9e8", "#c8bfe7", "#e8bee8"};
+        String[] names = {"Black", "Grey", "Maroon", "Red", "Orange", "Yellow", "Lime", "Green",
+                "Cyan", "Blue", "Purple", "Violet", "White", "Light grey", "Brown", "Pink", "Gold",
+                "Cream", "Light lime", "Mint", "Pale blue", "Light blue", "Lavender", "Pale violet"};
+        for (int i = 0; i < values.length; i++) {
+            Color value = Color.web(values[i]);
+            Button swatch = new Button();
+            swatch.setMinSize(18, 18); swatch.setPrefSize(18, 18); swatch.setMaxSize(18, 18);
+            swatch.getStyleClass().add("colour-swatch");
+            swatch.setStyle("-fx-background-color: " + values[i] + ";");
+            swatch.setAccessibleText(names[i]); swatch.setTooltip(new Tooltip(names[i]));
+            swatch.setUserData(value);
+            swatch.setOnAction(event -> chooseColour(value));
+            swatches.add(swatch); palette.add(swatch, i % 12, i / 12);
         }
-        lineWidthPicker.setValue((int) model.getCurrentStyle().getLineWidth());
-        lineWidthPicker.setId("lineWidthPicker");
-        lineWidthPicker.setAccessibleText("Line thickness");
+        current.setMinSize(32, 32); current.setPrefSize(32, 32); current.setMaxSize(32, 32);
+        current.setAccessibleText("Current drawing colour");
+        current.setId("selectedColour");
+        colour.setId("colorPicker");
+        colour.setAccessibleText("More colours and custom colour");
+        colour.setTooltip(new Tooltip("More preset colours and Custom Color"));
+        colour.setOnAction(event -> {
+            if (!updating && colour.getValue() != null) { chooseColour(colour.getValue()); }
+        });
+        HBox colours = new HBox(10, current, palette, colour); colours.setAlignment(Pos.CENTER);
+        getChildren().addAll(styleGroup, group("Colours", colours));
 
-        Label lineWidthLabel = new Label("Thickness:");
-        lineWidthLabel.setLabelFor(lineWidthPicker);
-
-        lineWidthPicker.setOnAction(event -> {
-            if (lineWidthPicker.getValue() != null) {
-                model.setCurrentStyle(
-                        new DrawingStyle(
-                                model.getCurrentStyle().getColor(),
-                                model.getCurrentStyle().isFilled(),
-                                lineWidthPicker.getValue().doubleValue()
-                        )
-                );
+        fill.setOnAction(event -> {
+            if (!updating && fill.getValue() != null) {
+                DrawingStyle old = model.getCurrentStyle();
+                model.setCurrentStyle(new DrawingStyle(old.getColor(), "Filled".equals(fill.getValue()), old.getLineWidth()));
             }
         });
+        width.setOnAction(event -> {
+            if (!updating && width.getValue() != null) {
+                DrawingStyle old = model.getCurrentStyle();
+                model.setCurrentStyle(new DrawingStyle(old.getColor(), old.isFilled(), width.getValue()));
+            }
+        });
+        model.currentStyleProperty().addListener(observable -> refresh());
+        refresh();
+    }
 
-        getChildren().addAll(
-                colorLabel, colorPicker, fillLabel, fillStylePicker,
-                lineWidthLabel, lineWidthPicker
-        );
+    private VBox group(String title, javafx.scene.Node content) {
+        VBox box = new VBox(4); box.setAlignment(Pos.CENTER);
+        box.getStyleClass().add("ribbon-group");
+        Region spacer = new Region(); VBox.setVgrow(spacer, Priority.ALWAYS);
+        Label caption = new Label(title); caption.getStyleClass().add("ribbon-label");
+        box.getChildren().addAll(content, spacer, caption);
+        return box;
+    }
+
+    private void chooseColour(Color value) {
+        DrawingStyle old = model.getCurrentStyle();
+        model.setCurrentStyle(new DrawingStyle(value, old.isFilled(), old.getLineWidth()));
+    }
+
+    private void refresh() {
+        updating = true;
+        DrawingStyle value = model.getCurrentStyle();
+        fill.setValue(value.isFilled() ? "Filled" : "Outline");
+        width.setValue((int)value.getLineWidth());
+        Color c = value.getColor();
+        colour.setValue(c);
+        current.setStyle("-fx-background-radius: 0; -fx-border-radius: 0; -fx-border-color: #929292;"
+                + "-fx-border-width: 2; -fx-background-color: rgba(" + (int)(c.getRed()*255) + ","
+                + (int)(c.getGreen()*255) + "," + (int)(c.getBlue()*255) + "," + c.getOpacity() + ");");
+        for (Button swatch : swatches) {
+            swatch.getStyleClass().remove("selected-swatch");
+            if (swatch.getUserData().equals(c)) { swatch.getStyleClass().add("selected-swatch"); }
+        }
+        updating = false;
     }
 }

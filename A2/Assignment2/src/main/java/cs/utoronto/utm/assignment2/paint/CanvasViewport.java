@@ -1,26 +1,41 @@
 package cs.utoronto.utm.assignment2.paint;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 /** Scrollable artwork with a separate cursor overlay. */
 public class CanvasViewport extends ScrollPane {
+    private static final double PAPER_MARGIN = 16;
     private final PaintPanel panel;
+    private final StackPane workspace;
     public CanvasViewport(PaintPanel panel) {
         this.panel = panel;
         StackPane surface = new StackPane(panel, panel.getKeyboardController().getCursorCanvas());
         surface.setAlignment(Pos.TOP_LEFT);
         surface.setStyle("-fx-background-color: white;");
         surface.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
-        setContent(surface);
+        workspace = new StackPane(surface);
+        workspace.setAlignment(Pos.CENTER);
+        workspace.setPadding(new Insets(PAPER_MARGIN));
+        workspace.setMinSize(USE_PREF_SIZE, USE_PREF_SIZE);
+        setContent(workspace);
+        setFitToWidth(true);
+        setFitToHeight(true);
         setId("canvasViewport");
         setFocusTraversable(false);
-        setStyle("-fx-background: #e6e6e6; -fx-background-color: #e6e6e6;");
-        panel.getKeyboardController().statusProperty().addListener(observable -> followCursor());
+        getStyleClass().add("canvas-viewport");
+        panel.getKeyboardController().statusProperty().addListener((observable, previous, current) -> followCursor());
         panel.focusedProperty().addListener(observable -> followCursor());
         panel.widthProperty().addListener(observable -> followCursor());
         panel.heightProperty().addListener(observable -> followCursor());
-        viewportBoundsProperty().addListener(observable -> followCursor());
+        viewportBoundsProperty().addListener(observable -> {
+            double width = Math.floor(getViewportBounds().getWidth() - 2 * PAPER_MARGIN);
+            double height = Math.floor(getViewportBounds().getHeight() - 2 * PAPER_MARGIN);
+            if (width > 0 && height > 0) { panel.growDrawingArea(width, height); }
+            followCursor();
+        });
     }
     private void followCursor() {
         if (!panel.getKeyboardController().isEnabled() || !panel.isFocused()) { return; }
@@ -28,8 +43,10 @@ public class CanvasViewport extends ScrollPane {
             if (!panel.getKeyboardController().isEnabled() || !panel.isFocused()) { return; }
             layout();
             Point point = panel.getKeyboardController().getCursorPosition();
-            setHvalue(scrollValue(point.x * panel.getZoom(), panel.getWidth(), getViewportBounds().getWidth(), getHvalue()));
-            setVvalue(scrollValue(point.y * panel.getZoom(), panel.getHeight(), getViewportBounds().getHeight(), getVvalue()));
+            Point2D cursor = workspace.sceneToLocal(panel.localToScene(
+                    point.x * panel.getZoom(), point.y * panel.getZoom()));
+            setHvalue(scrollValue(cursor.getX(), workspace.getWidth(), getViewportBounds().getWidth(), getHvalue()));
+            setVvalue(scrollValue(cursor.getY(), workspace.getHeight(), getViewportBounds().getHeight(), getVvalue()));
         });
     }
     private double scrollValue(double cursor, double content, double viewport, double value) {

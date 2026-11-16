@@ -1,23 +1,20 @@
 package cs.utoronto.utm.assignment2.paint;
-import javafx.geometry.Insets;
+
+import javafx.geometry.Pos;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-/** Instructions and an opt-in keyboard drawing mode. */
-public class KeyboardControlsPanel extends VBox {
+
+/** Compact keyboard mode control; instructions are available on focus/hover. */
+public class KeyboardControlsPanel extends HBox {
     public KeyboardControlsPanel(KeyboardDrawingController controller) {
-        super(4);
-        setPadding(new Insets(0, 8, 8, 8));
+        super(10);
+        setAlignment(Pos.CENTER_LEFT);
         CheckBox mode = new CheckBox("Keyboard drawing");
         mode.setId("keyboardDrawingMode");
-        mode.setAccessibleHelp("Use Tab to reach the canvas. Arrow keys move; Enter starts and finishes drawing.");
+        String help = "On the canvas: arrows move 1 pixel; Shift + arrows move 10. Enter/Space starts or finishes; Escape cancels. Tab moves between controls.";
+        mode.setAccessibleHelp(help); mode.setTooltip(new Tooltip(help));
         mode.setOnAction(event -> controller.setEnabled(mode.isSelected()));
-        Label status = new Label();
-        status.setId("keyboardStatus");
-        status.textProperty().bind(controller.statusProperty());
-        Label help = new Label("On the canvas: arrows move 1 pixel; Shift + arrows move 10. Enter/Space starts or finishes; Esc cancels. Tab moves between controls.");
-        help.setWrapText(true);
-        getChildren().addAll(new HBox(12, mode, status), help);
+        getChildren().add(mode);
     }
 }

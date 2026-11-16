@@ -1,6 +1,9 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.paint.Color;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.ObjectProperty;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,7 +22,8 @@ public class PaintModel extends Observable {
     /** Commands that were undone; the most recently undone is on top. */
     private final Deque<Command> redoStack = new ArrayDeque<>();
 
-    private DrawingStyle currentStyle = new DrawingStyle(Color.BLACK);
+    private final ObjectProperty<DrawingStyle> currentStyle =
+            new SimpleObjectProperty<>(new DrawingStyle(Color.BLACK));
 
     /** How far each paste is shifted, so pasted shapes don't sit exactly on top. */
     private static final double PASTE_OFFSET = 10;
@@ -162,12 +166,14 @@ public class PaintModel extends Observable {
     }
 
     public DrawingStyle getCurrentStyle() {
-        return currentStyle;
+        return currentStyle.get();
     }
 
     public void setCurrentStyle(DrawingStyle style) {
-        currentStyle = Objects.requireNonNull(style);
+        currentStyle.set(Objects.requireNonNull(style));
     }
+
+    public ReadOnlyObjectProperty<DrawingStyle> currentStyleProperty() { return currentStyle; }
 
     /** Runs a new command. Doing something new discards the redo history. */
     private void run(Command command) {
