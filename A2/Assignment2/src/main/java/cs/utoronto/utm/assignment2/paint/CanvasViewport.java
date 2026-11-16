@@ -11,8 +11,13 @@ public class CanvasViewport extends ScrollPane {
     private final PaintPanel panel;
     private final StackPane workspace;
     public CanvasViewport(PaintPanel panel) {
+        this(panel, null);
+    }
+
+    public CanvasViewport(PaintPanel panel, TextBoxEditor textEditor) {
         this.panel = panel;
         StackPane surface = new StackPane(panel, panel.getKeyboardController().getCursorCanvas());
+        if (textEditor != null) { surface.getChildren().add(textEditor); }
         surface.setAlignment(Pos.TOP_LEFT);
         surface.setStyle("-fx-background-color: white;");
         surface.setMaxSize(USE_PREF_SIZE, USE_PREF_SIZE);
