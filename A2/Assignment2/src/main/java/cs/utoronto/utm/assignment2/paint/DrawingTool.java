@@ -9,6 +9,8 @@ import javafx.scene.canvas.GraphicsContext;
 public interface DrawingTool {
     default void mousePressed(Point point) {}
 
+    default void mouseSecondaryPressed(Point point) {}
+
     default void mouseDragged(Point point) {}
 
     default void mouseReleased(Point point) {}
@@ -16,4 +18,10 @@ public interface DrawingTool {
     default void drawPreview(GraphicsContext graphics) {}
 
     default void cancel() {}
+
+    default void drawingAreaChanged(double width, double height) {}
+
+    default boolean hidesShape(Shape shape) { return false; }
+
+    default boolean completesOnPress() { return false; }
 }

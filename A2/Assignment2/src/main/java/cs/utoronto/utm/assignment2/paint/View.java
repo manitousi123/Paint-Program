@@ -1,16 +1,31 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Scene;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.Priority;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.stage.Stage;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.MouseEvent;
 
 import java.util.Observable;
 import java.util.Observer;
@@ -26,9 +41,10 @@ public class View implements EventHandler<ActionEvent>, Observer {
     private MenuItem cutItem;
     private MenuItem copyItem;
     private MenuItem pasteItem;
-    private MenuItem undoItem;
-    private MenuItem redoItem;
     private MenuItem clearItem;
+    private Button undoButton;
+    private Button redoButton;
+    private final Label cursorPosition = new Label("Cursor: —, — px");
 
     public View(PaintModel model, Stage stage) {
         this.paintModel = model;
@@ -38,21 +54,50 @@ public class View implements EventHandler<ActionEvent>, Observer {
         this.shapeChooserPanel = new ShapeChooserPanel(this);
 
             BorderPane root = new BorderPane();
-            root.setTop(createMenuBar());
+            root.getStyleClass().add("paint-root");
+            HBox ribbon = new HBox(this.shapeChooserPanel,
+                    new DrawingSettingsPanel(this.paintModel));
+            ToggleButton darkMode = new ToggleButton("Dark mode");
+            darkMode.setId("darkModeToggle");
+            darkMode.setAccessibleText("Dark mode");
+            darkMode.setOnAction(event -> {
+                root.getStyleClass().remove("dark-mode");
+                if (darkMode.isSelected()) { root.getStyleClass().add("dark-mode"); }
+                ToolIcons.refreshTheme(root, darkMode.isSelected());
+            });
+            VBox appearance = new VBox(darkMode);
+            appearance.setAlignment(Pos.CENTER);
+            appearance.setPadding(new Insets(8));
+            ribbon.getChildren().add(appearance);
+            ribbon.getStyleClass().add("paint-ribbon");
+            ScrollPane ribbonScroller = new ScrollPane(ribbon);
+            ribbonScroller.getStyleClass().add("ribbon-scroll");
+            ribbonScroller.setFitToHeight(true);
+            ribbonScroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            ribbonScroller.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+            ribbonScroller.setPrefHeight(116);
+            ribbonScroller.setMinHeight(116);
+            ribbonScroller.setMaxHeight(132);
+            FlowPane viewControls = new FlowPane(18, 5,
+                    new KeyboardControlsPanel(this.paintPanel.getKeyboardController()));
+            viewControls.getStyleClass().add("view-controls");
+            root.setTop(new VBox(createQuickAccessBar(), ribbonScroller, viewControls,
+                    new TextSettingsPanel(this.textTool)));
             root.setCenter(new CanvasViewport(this.paintPanel));
-            root.setLeft(this.shapeChooserPanel);
-            root.setBottom(new VBox(
-                    new DrawingSettingsPanel(this.paintModel),
-                    new TextSettingsPanel(this.textTool),
-                    new KeyboardControlsPanel(this.paintPanel.getKeyboardController()),
-                    new ZoomControlsPanel(this.paintPanel)));
+            root.setBottom(createStatusBar());
 
             this.paintModel.addObserver(this);
             updateEditMenu();
 
-            stage.setWidth(900);
-            stage.setHeight(680);
+            stage.setWidth(1440);
+            stage.setHeight(820);
             Scene scene = new Scene(root);
+            scene.addEventFilter(MouseEvent.MOUSE_MOVED, this::updateCursorPosition);
+            scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, this::updateCursorPosition);
+            scene.addEventFilter(MouseEvent.MOUSE_PRESSED, this::updateCursorPosition);
+            scene.setOnMouseExited(event -> cursorPosition.setText("Cursor: —, — px"));
+            var stylesheet = View.class.getResource("paint.css");
+            if (stylesheet != null) { scene.getStylesheets().add(stylesheet.toExternalForm()); }
             stage.setScene(scene);
             stage.setTitle("Paint");
             stage.show();
@@ -66,6 +111,66 @@ public class View implements EventHandler<ActionEvent>, Observer {
         return this.paintModel;
     }
 
+    public PaintPanel getPaintPanel() { return paintPanel; }
+
+    private HBox createStatusBar() {
+        cursorPosition.setId("cursorPosition");
+        cursorPosition.setMinWidth(160);
+        Label canvasSize = new Label();
+        canvasSize.setId("canvasSize");
+        canvasSize.textProperty().bind(Bindings.createStringBinding(
+                () -> "Canvas: " + (int)Math.ceil(paintPanel.getDrawingWidth()) + " × "
+                        + (int)Math.ceil(paintPanel.getDrawingHeight()) + " px",
+                paintPanel.widthProperty(), paintPanel.heightProperty()));
+        KeyboardDrawingController keyboard = paintPanel.getKeyboardController();
+        keyboard.statusProperty().addListener((observable, previous, current) -> {
+            if (keyboard.isEnabled() && paintPanel.isFocused()) {
+                Point point = keyboard.getCursorPosition();
+                showCursorPosition(point.x, point.y);
+            }
+        });
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox bar = new HBox(20, cursorPosition, canvasSize, spacer, new ZoomControlsPanel(paintPanel));
+        bar.getStyleClass().add("bottom-status-bar");
+        bar.setAlignment(Pos.CENTER_LEFT);
+        return bar;
+    }
+
+    private void updateCursorPosition(MouseEvent event) {
+        Node target = event.getTarget() instanceof Node node ? node : null;
+        while (target != null && target != paintPanel.getParent()) { target = target.getParent(); }
+        var point = paintPanel.sceneToLocal(event.getSceneX(), event.getSceneY());
+        if (target != null && paintPanel.contains(point)) {
+            showCursorPosition(point.getX() / paintPanel.getZoom(), point.getY() / paintPanel.getZoom());
+        } else {
+            cursorPosition.setText("Cursor: —, — px");
+        }
+    }
+
+    private void showCursorPosition(double x, double y) {
+        cursorPosition.setText("Cursor: " + (int)Math.floor(x) + ", " + (int)Math.floor(y) + " px");
+    }
+
+    private HBox createQuickAccessBar() {
+        undoButton = new Button("Undo");
+        undoButton.setId("undoButton");
+        undoButton.setAccessibleText("Undo");
+        undoButton.setTooltip(new Tooltip("Undo"));
+        undoButton.getStyleClass().add("tool-button");
+        undoButton.setOnAction(event -> executeCommand("Undo"));
+        redoButton = new Button("Redo");
+        redoButton.setId("redoButton");
+        redoButton.setAccessibleText("Redo");
+        redoButton.setTooltip(new Tooltip("Redo"));
+        redoButton.getStyleClass().add("tool-button");
+        redoButton.setOnAction(event -> executeCommand("Redo"));
+        HBox header = new HBox(6, createMenuBar(), undoButton, redoButton);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("quick-access");
+        return header;
+    }
+
     // ugly way to do this?
     /**
      * Passes the selected drawing strategy to the drawing surface.
@@ -77,6 +182,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
     private MenuBar createMenuBar() {
 
         MenuBar menuBar = new MenuBar();
+        menuBar.setId("mainMenuBar");
         Menu menu;
         MenuItem menuItem;
 
@@ -107,6 +213,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
         // Another menu for Edit
 
         menu = new Menu("Edit");
+        menu.setOnShowing(event -> updateEditMenu());
 
         cutItem = new MenuItem("Cut");
         cutItem.setOnAction(this);
@@ -121,15 +228,6 @@ public class View implements EventHandler<ActionEvent>, Observer {
         menu.getItems().add(pasteItem);
 
         menu.getItems().add(new SeparatorMenuItem());
-        undoItem = new MenuItem("Undo");
-        undoItem.setOnAction(this);
-        menu.getItems().add(undoItem);
-
-        redoItem = new MenuItem("Redo");
-        redoItem.setOnAction(this);
-        menu.getItems().add(redoItem);
-
-        menu.getItems().add(new SeparatorMenuItem());
         clearItem = new MenuItem("Clear");
         clearItem.setOnAction(this);
         menu.getItems().add(clearItem);
@@ -141,11 +239,12 @@ public class View implements EventHandler<ActionEvent>, Observer {
 
     /** Greys out Edit actions that would currently do nothing. */
     private void updateEditMenu() {
+        if (clearItem == null) { return; }
         cutItem.setDisable(!paintModel.hasSelection());
         copyItem.setDisable(!paintModel.hasSelection());
         pasteItem.setDisable(!paintModel.canPaste());
-        undoItem.setDisable(!paintModel.canUndo());
-        redoItem.setDisable(!paintModel.canRedo());
+        if (undoButton != null) { undoButton.setDisable(!paintModel.canUndo()); }
+        if (redoButton != null) { redoButton.setDisable(!paintModel.canRedo()); }
         clearItem.setDisable(!paintModel.canClear());
     }
 
@@ -157,9 +256,14 @@ public class View implements EventHandler<ActionEvent>, Observer {
 
     @Override
     public void handle(ActionEvent event) {
-        System.out.println(((MenuItem) event.getSource()).getText());
-        String command = ((MenuItem) event.getSource()).getText();
-        System.out.println(command);
+        executeCommand(((MenuItem)event.getSource()).getText());
+    }
+
+    public void executeCommand(String command) {
+        if (command.equals("Undo") || command.equals("Redo") || command.equals("Clear")) {
+            paintPanel.getKeyboardController().cancelStroke();
+            paintPanel.cancelDrawing();
+        }
         switch (command) {
             case "Exit":
                 Platform.exit();

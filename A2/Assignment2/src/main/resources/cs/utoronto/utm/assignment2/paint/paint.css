@@ -1,0 +1,93 @@
+.paint-root {
+    -fx-font-family: "Segoe UI", "System";
+    -fx-font-size: 12px;
+    -paint-header: #f7f7f7;
+    -paint-ribbon: #ededed;
+    -paint-text: #252525;
+    -paint-caption: #444444;
+    -paint-border: #cccccc;
+    -paint-hover: #dddddd;
+    -paint-gallery: #fafafa;
+    -paint-workspace: #dedede;
+    -paint-selected: #e9eef7;
+    -paint-accent: #5277ad;
+    -paint-track: #ececec;
+    -paint-thumb: #a0a0a0;
+    -fx-base: #f3f3f3;
+    -fx-background: #ededed;
+    -fx-control-inner-background: white;
+    -fx-text-base-color: #252525;
+    -fx-text-background-color: #252525;
+    -fx-accent: #5277ad;
+    -fx-focus-color: #5277ad;
+    -fx-faint-focus-color: transparent;
+    -fx-background-color: -paint-workspace;
+}
+.paint-root.dark-mode {
+    -paint-header: #252525;
+    -paint-ribbon: #303030;
+    -paint-text: #eeeeee;
+    -paint-caption: #d5d5d5;
+    -paint-border: #4a4a4a;
+    -paint-hover: #494949;
+    -paint-gallery: #393939;
+    -paint-workspace: #242424;
+    -paint-selected: #46403c;
+    -paint-accent: #ed9c76;
+    -paint-track: #303030;
+    -paint-thumb: #707070;
+    -fx-base: #343434;
+    -fx-background: #292929;
+    -fx-control-inner-background: #343434;
+    -fx-text-base-color: #eeeeee;
+    -fx-text-background-color: #eeeeee;
+    -fx-accent: #ed9c76;
+    -fx-focus-color: #ed9c76;
+}
+.paint-root .label, .paint-root .check-box { -fx-text-fill: -paint-text; }
+.quick-access { -fx-background-color: -paint-header; -fx-padding: 3 10 3 4; }
+.quick-access .menu-bar { -fx-background-color: transparent; -fx-padding: 0; }
+.paint-root .menu-bar .label { -fx-text-fill: -paint-text; }
+.paint-ribbon { -fx-background-color: -paint-ribbon; -fx-padding: 5 0; }
+.ribbon-scroll { -fx-background-color: -paint-ribbon; -fx-padding: 0; -fx-border-width: 0; }
+.ribbon-scroll > .viewport { -fx-background-color: -paint-ribbon; }
+.ribbon-group {
+    -fx-padding: 3 12 3 12;
+    -fx-border-color: transparent -paint-border transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+.ribbon-label { -fx-text-fill: -paint-caption; -fx-font-size: 11px; }
+.tool-button {
+    -fx-text-fill: -paint-text;
+    -fx-background-color: transparent;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-padding: 2;
+}
+.tool-button:hover { -fx-background-color: -paint-hover; }
+.tool-button.selected-tool { -fx-background-color: -paint-selected; -fx-border-color: -paint-accent; }
+.tool-button:focused { -fx-border-color: -paint-accent; }
+.tool-button:disabled { -fx-opacity: 0.35; }
+.shape-gallery { -fx-background-color: -paint-gallery; -fx-border-color: -paint-border; -fx-border-radius: 3; -fx-padding: 0; }
+.shape-gallery > .viewport { -fx-background-color: -paint-gallery; }
+.colour-swatch {
+    -fx-padding: 0;
+    -fx-background-insets: 1;
+    -fx-background-radius: 0;
+    -fx-border-radius: 0;
+    -fx-border-color: #929292;
+    -fx-border-width: 1;
+}
+.colour-swatch:hover { -fx-border-color: -paint-text; -fx-border-width: 2; }
+.colour-swatch.selected-swatch { -fx-border-color: -paint-accent; -fx-border-width: 2; }
+.view-controls { -fx-padding: 5 12; -fx-background-color: -paint-header; -fx-border-color: -paint-border transparent transparent transparent; }
+.bottom-status-bar { -fx-padding: 5 12; -fx-background-color: -paint-header; -fx-border-color: -paint-border transparent transparent transparent; }
+#textFormattingBar { -fx-background-color: -paint-ribbon; -fx-border-color: -paint-border transparent transparent transparent; }
+.canvas-viewport { -fx-background: -paint-workspace; -fx-background-color: -paint-workspace; }
+.paint-root .scroll-bar { -fx-background-color: -paint-track; }
+.paint-root .scroll-bar .thumb { -fx-background-color: -paint-thumb; -fx-background-radius: 4; }
+.paint-root .scroll-bar .increment-button, .paint-root .scroll-bar .decrement-button { -fx-background-color: -paint-track; }
+.paint-root .scroll-bar .increment-arrow, .paint-root .scroll-bar .decrement-arrow { -fx-background-color: -paint-caption; }
+.paint-root .scroll-pane .corner { -fx-background-color: -paint-track; }

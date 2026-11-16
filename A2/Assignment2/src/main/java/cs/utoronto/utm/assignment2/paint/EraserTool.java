@@ -1,0 +1,83 @@
+package cs.utoronto.utm.assignment2.paint;
+
+import javafx.scene.SnapshotParameters;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+import java.util.ArrayList;
+import java.util.List;
+
+/** A white eraser brush; each stroke is one undoable change. */
+public class EraserTool implements DrawingTool {
+    private final PaintModel model;
+    private final List<Point> points = new ArrayList<>();
+    private double size;
+    private double areaWidth = 300;
+    private double areaHeight = 300;
+
+    public EraserTool(PaintModel model) { this.model = model; }
+
+    @Override
+    public void drawingAreaChanged(double width, double height) { areaWidth = width; areaHeight = height; }
+
+    @Override
+    public void mousePressed(Point point) {
+        points.clear();
+        points.add(point);
+        size = Math.max(8, model.getCurrentStyle().getLineWidth() * 4);
+    }
+
+    @Override
+    public void mouseDragged(Point point) {
+        if (points.isEmpty()) { return; }
+        Point previous = points.get(points.size() - 1);
+        if (previous.x != point.x || previous.y != point.y) { points.add(point); }
+    }
+
+    @Override
+    public void mouseReleased(Point point) {
+        if (points.isEmpty()) { return; }
+        mouseDragged(point);
+        double minX = areaWidth, minY = areaHeight, maxX = 0, maxY = 0;
+        for (Point p : points) {
+            minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+            maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+        }
+        minX = Math.max(0, Math.floor(minX - size / 2 - 1));
+        minY = Math.max(0, Math.floor(minY - size / 2 - 1));
+        maxX = Math.min(areaWidth, Math.ceil(maxX + size / 2 + 1));
+        maxY = Math.min(areaHeight, Math.ceil(maxY + size / 2 + 1));
+        Canvas patch = new Canvas(Math.max(1, maxX - minX), Math.max(1, maxY - minY));
+        patch.getGraphicsContext2D().translate(-minX, -minY);
+        drawPreview(patch.getGraphicsContext2D());
+        SnapshotParameters parameters = new SnapshotParameters();
+        parameters.setFill(Color.TRANSPARENT);
+        RasterShape erased = new RasterShape(minX, minY, patch.snapshot(parameters, null));
+        points.clear();
+        model.addShape(erased);
+    }
+
+    @Override
+    public void drawPreview(GraphicsContext graphics) {
+        if (points.isEmpty()) { return; }
+        graphics.save();
+        graphics.setFill(Color.WHITE);
+        graphics.setStroke(Color.WHITE);
+        graphics.setLineWidth(size);
+        graphics.setLineCap(StrokeLineCap.ROUND);
+        graphics.setLineJoin(StrokeLineJoin.ROUND);
+        Point first = points.get(0);
+        if (points.size() == 1) { graphics.fillOval(first.x - size / 2, first.y - size / 2, size, size); }
+        else {
+            graphics.beginPath(); graphics.moveTo(first.x, first.y);
+            for (int i = 1; i < points.size(); i++) { graphics.lineTo(points.get(i).x, points.get(i).y); }
+            graphics.stroke();
+        }
+        graphics.restore();
+    }
+
+    @Override
+    public void cancel() { points.clear(); }
+}
