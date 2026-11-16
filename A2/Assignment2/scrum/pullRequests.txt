@@ -8,8 +8,8 @@ US4.003 author:ibrah825 puller:panahman status:Complete
 US4.004 author:ibrah825 puller:panahman status:Complete
 US4.005 author:panahman puller:ibrah825 status:Complete
 US4.007 author:ibrah825 puller:panahman status:Complete
-US4.008 author:ibrah825 puller:? status:Waiting
-US4.009 author:ibrah825 puller:? status:Waiting
-US4.010 author:ibrah825 puller:? status:Waiting
-BUG4.011 author:ibrah825 puller:? status:Waiting
-BUG4.012 author:ibrah825 puller:? status:Waiting
+US4.008 author:ibrah825 puller:panahman status:Complete
+US4.009 author:ibrah825 puller:panahman status:Complete
+US4.010 author:ibrah825 puller:panahman status:Complete
+BUG4.011 author:ibrah825 puller:panahman status:Complete
+BUG4.012 author:ibrah825 puller:panahman status:Complete
