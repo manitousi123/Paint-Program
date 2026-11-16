@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * One freehand stroke: an ordered list of points joined by straigh lines.
+ * One freehand stroke: an ordered list of points joined by straight segments.
  */
 public class Squiggle implements Shape {
     private final List<Point> points = new ArrayList<>();
@@ -66,8 +66,7 @@ public class Squiggle implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setLineWidth(style.getLineWidth());
-        graphics.setStroke(style.getColor());
+        style.applyTo(graphics);
 
         for (int i = 0; i < points.size() - 1; i++) {
             Point first = points.get(i);

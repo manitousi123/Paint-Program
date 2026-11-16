@@ -16,6 +16,11 @@ public class FillTool implements DrawingTool {
     @Override
     public boolean completesOnPress() { return true; }
 
+    /**
+     * Flood fill using scanlines. For each seed we fill the whole row left and right, then add
+     * seeds for the rows above and below. Filled pixels get marked so we don't visit them again.
+     * Only the box around the filled area is saved.
+     */
     @Override
     public void mousePressed(Point point) {
         Color colour = model.getCurrentStyle().getColor();
@@ -28,13 +33,14 @@ public class FillTool implements DrawingTool {
         int[] source = new int[width * height];
         image.getPixelReader().getPixels(0, 0, width, height, PixelFormat.getIntArgbInstance(), source, 0, width);
         int target = source[y * width + x];
+        // colour as an ARGB int, same format as the pixels
         int replacement = ((int)Math.round(colour.getOpacity() * 255) << 24)
                 | ((int)Math.round(colour.getRed() * 255) << 16)
                 | ((int)Math.round(colour.getGreen() * 255) << 8)
                 | (int)Math.round(colour.getBlue() * 255);
         if (target == replacement) { return; }
         int[] paint = new int[source.length];
-        int visited = target ^ 0x01000000;
+        int visited = target ^ 0x01000000; // marks a pixel as done
         int minX = width, minY = height, maxX = 0, maxY = 0;
         Deque<Integer> seeds = new ArrayDeque<>();
         seeds.push(y * width + x);

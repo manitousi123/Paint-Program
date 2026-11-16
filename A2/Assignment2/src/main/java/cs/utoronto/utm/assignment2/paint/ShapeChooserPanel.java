@@ -15,8 +15,14 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
-/** Selection, drawing tools and a compact scrollable shape gallery. */
+/**
+ * Selection, drawing tools and a compact scrollable shape gallery.
+ * To add a shape add it to names/strategies below and give it an icon in ToolIcons.
+ */
 public class ShapeChooserPanel extends HBox implements EventHandler<ActionEvent> {
+    private static final int GALLERY_COLUMNS = 3;
+    private static final String DEFAULT_TOOL = "Circle";
+
     private final View view;
     private Button selectedButton;
 
@@ -48,12 +54,12 @@ public class ShapeChooserPanel extends HBox implements EventHandler<ActionEvent>
         shapes.setHgap(2); shapes.setVgap(2); shapes.setPadding(new Insets(3));
         String[] names = {"Line", "Arrow", "Circle", "Rectangle", "Square", "Triangle", "Oval"};
         DrawingTool[] strategies = {new LineTool(model), new ArrowTool(model), new CircleTool(model),
-                new RectangleTool(model), new SquareTool(model), new TriangleTool(model),
-                new OvalTool(model)};
+                new BoxShapeTool(model, Rectangle::new), new BoxShapeTool(model, Square::new),
+                new BoxShapeTool(model, Triangle::new), new BoxShapeTool(model, Oval::new)};
         for (int i = 0; i < names.length; i++) {
             Button button = shapeButton(names[i], names[i], strategies[i]);
-            shapes.add(button, i % 3, i / 3);
-            if (names[i].equals("Circle")) { view.setTool(strategies[i]); selectButton(button); }
+            shapes.add(button, i % GALLERY_COLUMNS, i / GALLERY_COLUMNS);
+            if (names[i].equals(DEFAULT_TOOL)) { view.setTool(strategies[i]); selectButton(button); }
         }
         ScrollPane gallery = new ScrollPane(shapes);
         gallery.setId("shapeGallery");

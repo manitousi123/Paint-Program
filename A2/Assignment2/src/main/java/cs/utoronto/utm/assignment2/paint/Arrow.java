@@ -4,6 +4,13 @@ import javafx.geometry.Bounds;
 import javafx.scene.canvas.GraphicsContext;
 /** A line with an arrowhead at its end. */
 public class Arrow extends Line {
+    /** Head can't be longer than 40% of the arrow. */
+    private static final double MAX_HEAD_FRACTION = 0.4;
+    /** Head length for a 1px line, gets bigger for thicker lines. */
+    private static final double BASE_HEAD_LENGTH = 10;
+    /** 30 degrees between the line and each side of the head. */
+    private static final double BARB_ANGLE = Math.PI / 6;
+
     public Arrow(Point start, Point end, DrawingStyle style) { super(start, end, style); }
 
     @Override
@@ -62,8 +69,8 @@ public class Arrow extends Line {
         double length = Math.hypot(end.x - start.x, end.y - start.y);
         if (length == 0) { return null; }
         double angle = Math.atan2(end.y - start.y, end.x - start.x);
-        double head = Math.min(length * 0.4, 10 + getStyle().getLineWidth() * 2);
-        double spread = Math.PI / 6;
+        double head = Math.min(length * MAX_HEAD_FRACTION, BASE_HEAD_LENGTH + getStyle().getLineWidth() * 2);
+        double spread = BARB_ANGLE;
         return new double[][]{
                 {end.x - head * Math.cos(angle - spread), end.x, end.x - head * Math.cos(angle + spread)},
                 {end.y - head * Math.sin(angle - spread), end.y, end.y - head * Math.sin(angle + spread)}

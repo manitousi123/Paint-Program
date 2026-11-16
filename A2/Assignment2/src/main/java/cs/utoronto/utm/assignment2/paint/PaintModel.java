@@ -13,6 +13,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Observable;
 
+/**
+ * The model. Holds the shapes, the selected shape, the clipboard and the undo/redo stacks.
+ * Every change to the shapes goes through a Command so it can be undone (except clear).
+ * The view, paint panel and selection overlay observe it and update when it changes.
+ */
 public class PaintModel extends Observable {
     /** Shapes on the canvas, in drawing order (oldest first). */
     private final List<Shape> shapes = new ArrayList<>();
@@ -23,6 +28,7 @@ public class PaintModel extends Observable {
     /** Commands that were undone; the most recently undone is on top. */
     private final Deque<Command> redoStack = new ArrayDeque<>();
 
+    /** Style for the next shape drawn. */
     private final ObjectProperty<DrawingStyle> currentStyle =
             new SimpleObjectProperty<>(new DrawingStyle(Color.BLACK));
 
@@ -121,6 +127,7 @@ public class PaintModel extends Observable {
         notifyChanged();
     }
 
+    /** The selected shape, or null. */
     public Shape getSelected() {
         return selected;
     }
@@ -214,9 +221,7 @@ public class PaintModel extends Observable {
         this.notifyObservers();
     }
 
-    /**
-     *
-     */
+    /** Moves the selected shape by dx, dy. Can be undone. */
     public void moveSelected(double dx, double dy) {
         if (selected == null || (dx == 0 && dy == 0)) {
             return;

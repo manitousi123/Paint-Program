@@ -13,11 +13,15 @@ import javafx.geometry.Rectangle2D;
 
 /** Removes painted pixels from affected objects; each stroke is one undoable change. */
 public class EraserTool implements DrawingTool {
+    /** Eraser size is 4x the line width, but at least 8px. */
+    private static final double MIN_SIZE = 8;
+    private static final double SIZE_PER_LINE_WIDTH = 4;
+
     private final PaintModel model;
     private final List<Point> points = new ArrayList<>();
     private double size;
-    private double areaWidth = 300;
-    private double areaHeight = 300;
+    private double areaWidth = PaintPanel.INITIAL_SIZE;
+    private double areaHeight = PaintPanel.INITIAL_SIZE;
     private double areaMinX, areaMinY;
 
     public EraserTool(PaintModel model) { this.model = model; }
@@ -36,7 +40,7 @@ public class EraserTool implements DrawingTool {
     public void mousePressed(Point point) {
         points.clear();
         points.add(point);
-        size = Math.max(8, model.getCurrentStyle().getLineWidth() * 4);
+        size = Math.max(MIN_SIZE, model.getCurrentStyle().getLineWidth() * SIZE_PER_LINE_WIDTH);
     }
 
     @Override
@@ -50,6 +54,7 @@ public class EraserTool implements DrawingTool {
     public void mouseReleased(Point point) {
         if (points.isEmpty()) { return; }
         mouseDragged(point);
+        // Box around the whole stroke so we only redo shapes it touches.
         double minX = Double.POSITIVE_INFINITY, minY = Double.POSITIVE_INFINITY;
         double maxX = Double.NEGATIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY;
         for (Point p : points) {

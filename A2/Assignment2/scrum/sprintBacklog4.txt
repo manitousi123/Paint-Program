@@ -6,7 +6,60 @@
 # Sprint 4 Backlog UserStories go below
 
 --------------------------------------------------------------------------
-TYPE     : USER STORY US4.007 : ibrah825 : InProgress
+TYPE     : USER STORY US4.001 : ibrah825 : Complete
+NAME     : Straight line tool
+PRIORITY : 1
+ESTIMATE : 1 hour    ACTUAL : 2 hours
+AS A     : user
+I WANT   : To press, drag and release on the canvas to draw a straight
+           line between the two points, using the current colour and
+           line width. The line previews while I drag. (Replaces the old
+           "straight line" mode that did nothing.)
+SO THAT  : I can draw clean straight lines instead of freehand ones.
+--------------------------------------------------------------------------
+TYPE     : USER STORY US4.002 : ibrah825 : Complete
+NAME     : Arrow tool
+PRIORITY : 1
+ESTIMATE : 1 hour    ACTUAL : 2 hours
+AS A     : user
+I WANT   : To draw an arrow the same way as a straight line, with an
+           arrowhead at the end where I release the mouse. The arrow can be
+           selected by clicking its shaft or either side of the arrowhead.
+SO THAT  : I can point at and label parts of my drawing.
+--------------------------------------------------------------------------
+TYPE     : USER STORY US4.003 : ibrah825 : Complete
+NAME     : Text tool
+PRIORITY : 1
+ESTIMATE : 1 hour    ACTUAL : 2 hours
+AS A     : user
+I WANT   : To type some text and pick a font size in a text settings
+           panel, then click on the canvas to place that text in the
+           current colour.
+SO THAT  : I can add labels and notes to my drawing.
+--------------------------------------------------------------------------
+TYPE     : USER STORY US4.004 : ibrah825 : Complete
+NAME     : Keyboard control tools
+PRIORITY : 1
+ESTIMATE : 1 hour    ACTUAL : 2 hours
+AS A     : user who cannot use a mouse
+I WANT   : To turn on "Keyboard drawing", move a cursor on the canvas with
+           the arrow keys (shift moves 10), press Enter or Space to start
+           and finish a shape, and press Escape to cancel. Keyboard input
+           goes through the same tools as the mouse.
+SO THAT  : I can draw with any tool using only the keyboard.
+--------------------------------------------------------------------------
+TYPE     : USER STORY US4.005 : panahman : Complete
+NAME     : Undo/redo/cut/copy/paste/select/drag
+PRIORITY : 1
+ESTIMATE : 1 hour    ACTUAL : 2 hours
+AS A     : user
+I WANT   : To undo my last actions and redo them after undoing, and to
+           select, drag, cut, copy, and paste shapes and lines. Adding a
+           new shape after an undo clears the redo option.
+SO THAT  : I can fix mistakes quickly, rearrange my drawing, and duplicate
+           elements without redrawing them.
+--------------------------------------------------------------------------
+TYPE     : USER STORY US4.007 : ibrah825 : Complete
 NAME     : Zoom controls
 PRIORITY : 1
 ESTIMATE : Not recorded    ACTUAL : Not recorded
@@ -16,44 +69,70 @@ I WANT   : To choose a canvas zoom from 25% to 400%, zoom in or out,
            changing their saved coordinates or drawing settings.
 SO THAT  : I can see details more clearly and draw accurately while zoomed.
 --------------------------------------------------------------------------
-
-
---------------------------------------------------------------------------
-TYPE     : BUG US4.001 : ibrah825 : inProgress
-NAME     : Straight line tool
+TYPE     : USER STORY US4.008 : ibrah825 : Complete
+NAME     : Paint interface update
 PRIORITY : 1
-ESTIMATE : 1 hour    ACTUAL : 2 hours
-ISSUE    : explanation goes here...
+ESTIMATE : Not recorded    ACTUAL : Not recorded
+AS A     : user
+I WANT   : A ribbon-style toolbar with icons for every tool, plus new tools:
+           a fill bucket that fills an area with the current colour, a
+           colour selector (dropper) that picks up a colour from the
+           drawing, an eraser whose size follows the Width setting, and a
+           zoom tool (click to zoom in, right click to zoom out). Zoom
+           controls sit in the bottom right, and there is a dark mode
+           toggle on the ribbon.
+SO THAT  : The program is easier to use and looks like a real paint app.
 --------------------------------------------------------------------------
-TYPE     : BUG US4.002 : ibrah825 : inProgress
-NAME     : Arrow tool
+TYPE     : USER STORY US4.009 : ibrah825 : Complete
+NAME     : Improved text editing
 PRIORITY : 1
-ESTIMATE : 1 hour    ACTUAL : 2 hours
-ISSUE    : explanation goes here...
+ESTIMATE : Not recorded    ACTUAL : Not recorded
+AS A     : user
+I WANT   : To click (or drag to size) a text box, type into it with a
+           caret and selection highlight, and click an existing box to edit
+           it again. The formatting bar (font, size, bold, italic,
+           underline, colour, background) applies to selected text, or to
+           new typing if nothing is selected. Ctrl/Cmd+Enter finishes and
+           Escape cancels.
+SO THAT  : I can write and format text the way I would in a word processor.
 --------------------------------------------------------------------------
-TYPE     : BUG US4.003 : ibrah825 : inProgress
-NAME     : Text tool
+TYPE     : USER STORY US4.010 : ibrah825 : Complete
+NAME     : Resize and rotate selected shapes
 PRIORITY : 1
-ESTIMATE : 1 hour    ACTUAL : 2 hours
-ISSUE    : explanation goes here...
+ESTIMATE : Not recorded    ACTUAL : Not recorded
+AS A     : user
+I WANT   : To see a selection frame around the selected shape, drag the
+           square handles to resize it (shift keeps the proportions on
+           corners), and drag the round knob to rotate it (shift snaps to
+           15 degrees). Resizing and rotating can be undone.
+SO THAT  : I can adjust shapes after drawing them instead of redrawing them.
 --------------------------------------------------------------------------
-TYPE     : BUG US4.004 : ibrah825 : inProgress
-NAME     : Keyboard control tools
+TYPE     : BUG BUG4.011 : ibrah825 : Complete
+NAME     : Erasing objects
 PRIORITY : 1
-ESTIMATE : 1 hour    ACTUAL : 2 hours
-ISSUE    : explanation goes here...
+ESTIMATE : Not recorded    ACTUAL : Not recorded
+ISSUE    : The eraser painted white over the canvas instead of erasing the
+           shapes themselves, so when an erased shape was moved the "erased"
+           part stayed behind and the shape reappeared whole. Erasing now
+           attaches a transparency mask to each shape it touches
+           (ErasedShape), so the holes move with the shape, and one eraser
+           stroke is undone in a single step (CompoundCommand).
 --------------------------------------------------------------------------
-TYPE     : BUG US4.005 : panahman : Complete
-NAME     : Undo/redo/cut/copy/paste/select/drag
+TYPE     : BUG BUG4.012 : ibrah825 : Complete
+NAME     : Keyboard drawing fixes
 PRIORITY : 1
-ESTIMATE : 1 hour    ACTUAL : 2 hours
-ISSUE    : Users can undo actions and redo them after undoing. We will use a stack data type to keep
-           track of the users actions and what they have added to their canvas. Upon undoing, we pop the stack
-           and keep another stack for the most recent undos so when the user redos we can bring back what they just
-           undid. The way are redo works is like this: if a user adds a circle, then a square, then clicks undo, the
-           square disappears, when they click redo, the square comes back. If they do the same thing, then click undo
-           and then add a new shape, the redo option will disappear since the user has now cleared the redo stack by
-           adding a new shape. Users are able to cut shapes/lines, paste or copy them (if they want to duplicate).
-           We will utilize a central stock so when users cut, that element is removed from the stack, if something
-           is pasted, we will add in on top of the stack.
+ESTIMATE : Not recorded    ACTUAL : Not recorded
+ISSUE    : Holding Enter or Space on another control (for example a button)
+           and then moving focus to the canvas could start or finish a
+           shape by accident, and switching windows mid-stroke left a shape
+           half drawn. The controller now tracks Enter/Space presses made
+           elsewhere and ignores them until they are released, only reacts
+           while the canvas has focus, and cancels the stroke when the
+           window loses focus.
+--------------------------------------------------------------------------
+TYPE     : BUG US4.013 : panahman : Complete
+NAME     : Adding java docs
+PRIORITY : 1
+ESTIMATE : 1 hour    ACTUAL : 1 hours
+ISSUE    : updating our code to match the rubrics needs.
 --------------------------------------------------------------------------

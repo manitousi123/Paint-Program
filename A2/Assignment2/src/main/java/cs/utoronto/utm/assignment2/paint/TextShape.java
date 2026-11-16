@@ -3,20 +3,24 @@ package cs.utoronto.utm.assignment2.paint;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.geometry.Rectangle2D;
-import javafx.geometry.VPos;
 import javafx.scene.Group;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextAlignment;
 import javafx.scene.transform.Scale;
 
-/** A saved text box, including its content, dimensions and formatting. */
+/**
+ * A saved text box, including its content, dimensions and formatting.
+ * The text is drawn as an image that only gets redone when the zoom changes.
+ */
 public class TextShape implements Shape {
-    private Point position;
+    /** Space between the box edge and the text. */
+    public static final double PADDING = 4;
+    /** Don't render text smaller than this so it stays readable zoomed out. */
+    private static final double MIN_RENDER_SCALE = 0.25;
+
+    private final Point position;
     private final String text;
     private final StyledText document;
     private final double width;
@@ -26,12 +30,6 @@ public class TextShape implements Shape {
     private WritableImage cachedText;
     private double cachedScale;
 
-    /** Retains support for shapes created with the original constructor. */
-    public TextShape(Point position, String text, double fontSize, DrawingStyle style) {
-        this(position, text, 0, 0,
-                new TextFormat(Font.font(fontSize), false, false, TextAlignment.LEFT, null), style);
-    }
-
     public TextShape(Point position, String text, double width, double height,
                      TextFormat format, DrawingStyle style) {
         this(position, StyledText.of(text, format, style), width, height, format, style);
@@ -39,6 +37,9 @@ public class TextShape implements Shape {
 
     private TextShape(Point position, StyledText document, double width, double height,
                       TextFormat format, DrawingStyle style) {
+        if (!(width > 0 && height > 0)) {
+            throw new IllegalArgumentException("A text box needs a positive width and height");
+        }
         this.position = position;
         this.document = document;
         this.text = document.getText();
@@ -56,13 +57,6 @@ public class TextShape implements Shape {
     public String getText() { return text; }
     public TextFormat getFormat() { return format; }
     public DrawingStyle getStyle() { return style; }
-    public void setPosition(Point position) { this.position = position; }
-
-    public TextShape withText(String value) {
-        return text.equals(value) ? this
-                : new TextShape(position, StyledText.of(value, format, style), width, height, format, style);
-    }
-
     public TextShape withBounds(double x, double y, double w, double h) {
         if (position.x == x && position.y == y && width == w && height == h) { return this; }
         return new TextShape(new Point(x, y), document, w, h, format, style);
@@ -78,13 +72,7 @@ public class TextShape implements Shape {
 
     @Override
     public Bounds getBounds() {
-        if (width > 0 && height > 0) {
-            return new BoundingBox(position.x, position.y, width, height);
-        }
-        Text measure = new Text(text);
-        measure.setFont(format.getFont());
-        Bounds size = measure.getLayoutBounds();
-        return new BoundingBox(position.x, position.y, size.getWidth(), size.getHeight());
+        return new BoundingBox(position.x, position.y, width, height);
     }
 
     @Override
@@ -96,32 +84,26 @@ public class TextShape implements Shape {
     @Override
     public void draw(GraphicsContext graphics) {
         graphics.save();
-        if (width <= 0 || height <= 0) {
-            graphics.setFont(format.getFont());
-            graphics.setTextBaseline(VPos.TOP);
-            graphics.setFill(style.getColor());
-            graphics.fillText(text, position.x, position.y);
-        } else {
-            if (format.getBackground() != null) {
-                graphics.setFill(format.getBackground());
-                graphics.fillRect(position.x, position.y, width, height);
-            }
-            var transform = graphics.getTransform();
-            double scale = Math.max(0.25, Math.max(Math.hypot(transform.getMxx(), transform.getMyx()),
-                    Math.hypot(transform.getMxy(), transform.getMyy())));
-            if (cachedText == null || cachedScale != scale) {
-                cachedText = renderText(scale);
-                cachedScale = scale;
-            }
-            graphics.drawImage(cachedText, position.x, position.y, width, height);
+        if (format.getBackground() != null) {
+            graphics.setFill(format.getBackground());
+            graphics.fillRect(position.x, position.y, width, height);
         }
+        // render at the current zoom so the text isn't blurry
+        var transform = graphics.getTransform();
+        double scale = Math.max(MIN_RENDER_SCALE, Math.max(Math.hypot(transform.getMxx(), transform.getMyx()),
+                Math.hypot(transform.getMxy(), transform.getMyy())));
+        if (cachedText == null || cachedScale != scale) {
+            cachedText = renderText(scale);
+            cachedScale = scale;
+        }
+        graphics.drawImage(cachedText, position.x, position.y, width, height);
         graphics.restore();
     }
 
     private WritableImage renderText(double scale) {
-        var flow = document.createFlow(Math.max(1, width - 8), format.getAlignment());
-        flow.setLayoutX(4);
-        flow.setLayoutY(4);
+        var flow = document.createFlow(Math.max(1, width - 2 * PADDING), format.getAlignment());
+        flow.setLayoutX(PADDING);
+        flow.setLayoutY(PADDING);
         SnapshotParameters parameters = new SnapshotParameters();
         parameters.setFill(Color.TRANSPARENT);
         parameters.setTransform(new Scale(scale, scale));

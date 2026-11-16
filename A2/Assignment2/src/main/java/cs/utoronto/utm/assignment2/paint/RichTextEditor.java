@@ -15,12 +15,16 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 
-/** Direct text entry and selection, laid out with JavaFX TextFlow. */
+/**
+ * Direct text entry and selection, laid out with JavaFX TextFlow.
+ * We used this instead of a TextArea since TextArea can't do different fonts/colours.
+ */
 public class RichTextEditor extends Pane {
     private final TextTool tool;
     private final TextFlow flow = new TextFlow();
     private final Path highlight = new Path(), caret = new Path();
     private final Rectangle clip = new Rectangle();
+    /** How far the text is scrolled when it doesn't fit. */
     private double scrollY;
 
     public RichTextEditor(TextTool tool) {
@@ -76,12 +80,10 @@ public class RichTextEditor extends Pane {
     }
 
     public String getText() { return tool.getText(); }
-    public void setText(String text) { tool.setText(text); }
     public String getSelectedText() { return tool.getSelectedText(); }
     public ReadOnlyStringProperty selectedTextProperty() { return tool.selectedTextProperty(); }
     public void selectAll() { selectRange(0, getText().length()); }
     public void selectRange(int anchor, int caret) { tool.selectRange(anchor, caret); refreshSelection(); }
-    public void positionCaret(int position) { selectRange(position, position); }
     public void replaceSelection(String text) { tool.replaceSelection(text); refreshSelection(); }
     public void copy() {
         if (getSelectedText().isEmpty()) { return; }
@@ -93,12 +95,14 @@ public class RichTextEditor extends Pane {
         if (Clipboard.getSystemClipboard().hasString()) { replaceSelection(Clipboard.getSystemClipboard().getString()); }
     }
 
+    /** Text index closest to x, y. */
     private int hit(double x, double y) {
         return Math.max(0, Math.min(getText().length(), flow.hitTest(new Point2D(x, y + scrollY)).getInsertionIndex()));
     }
     private int previous(int index) { return index == 0 ? 0 : getText().offsetByCodePoints(index, -1); }
     private int next(int index) { return index == getText().length() ? index : getText().offsetByCodePoints(index, 1); }
     private void move(int position, boolean extend) { selectRange(extend ? tool.getAnchor() : position, position); }
+    /** Ctrl/Cmd shortcuts, arrow keys, backspace, delete and enter. */
     private void keyPressed(KeyEvent event) {
         int c = tool.getCaret(), a = tool.getAnchor();
         boolean shortcut = event.isShortcutDown();

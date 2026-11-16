@@ -8,11 +8,10 @@ import javafx.scene.layout.StackPane;
 /** Scrollable artwork with a separate cursor overlay. */
 public class CanvasViewport extends ScrollPane {
     private static final double PAPER_MARGIN = 16;
+    /** Scroll when the keyboard cursor gets this close to the edge. */
+    private static final double CURSOR_SCROLL_MARGIN = 12;
     private final PaintPanel panel;
     private final StackPane workspace;
-    public CanvasViewport(PaintPanel panel) {
-        this(panel, null);
-    }
 
     public CanvasViewport(PaintPanel panel, TextBoxEditor textEditor) {
         this.panel = panel;
@@ -78,12 +77,13 @@ public class CanvasViewport extends ScrollPane {
             setVvalue(scrollValue(cursor.getY(), workspace.getHeight(), getViewportBounds().getHeight(), getVvalue()));
         });
     }
+    /** Scroll just enough to keep the cursor in view. */
     private double scrollValue(double cursor, double content, double viewport, double value) {
         double range = content - viewport;
         if (range <= 0) { return 0; }
         double start = value * range;
-        if (cursor < start + 12) { start = cursor - 12; }
-        else if (cursor > start + viewport - 12) { start = cursor - viewport + 12; }
+        if (cursor < start + CURSOR_SCROLL_MARGIN) { start = cursor - CURSOR_SCROLL_MARGIN; }
+        else if (cursor > start + viewport - CURSOR_SCROLL_MARGIN) { start = cursor - viewport + CURSOR_SCROLL_MARGIN; }
         return Math.max(0, Math.min(1, start / range));
     }
 }

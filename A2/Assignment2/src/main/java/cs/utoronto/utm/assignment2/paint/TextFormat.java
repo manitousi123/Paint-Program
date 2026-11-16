@@ -24,15 +24,20 @@ public final class TextFormat {
         this.background = background;
     }
 
+    private static final double DEFAULT_FONT_SIZE = 24;
+
     public static TextFormat defaultFormat() {
-        return new TextFormat(Font.font(24), false, false, TextAlignment.LEFT, null);
+        return new TextFormat(Font.font(DEFAULT_FONT_SIZE), false, false, TextAlignment.LEFT, null);
     }
     public Font getFont() { return font; }
     public boolean isUnderline() { return underline; }
     public boolean isStrikethrough() { return strikethrough; }
     public TextAlignment getAlignment() { return alignment; }
     public Color getBackground() { return background; }
-    /** Apply only settings changed by this toolbar action. */
+    /**
+     * Apply only settings changed by this toolbar action.
+     * e.g. clicking bold on mixed text shouldn't reset everyone's font size.
+     */
     public TextFormat changedFrom(TextFormat previous, TextFormat next) {
         Font changedFont = Font.font(previous.font.getFamily().equals(next.font.getFamily())
                         ? font.getFamily() : next.font.getFamily(),
