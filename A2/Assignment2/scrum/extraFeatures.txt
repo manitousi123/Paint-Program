@@ -3,76 +3,132 @@
 FeatureName: Cut/Copy/Paste
 
 Description:
-    Users can cut, copy, and paste selected shapes and lines. All canvas
-    elements are kept in one central stack. Cutting removes the selected
-    element from the stack, copying leaves it in place, and pasting adds a
-    duplicate of the copied or cut element to the top of the stack.
+	Users are able to cut shapes/lines, paste or copy them (if they want to duplicate).
+	We will utilize a central stock so when users cut, that element is removed from the stack,
+	if something is pasted, we will add in on top of the stack.
+
 
 Reference:
-    - US4.005
+	- US4.005
 --------------------------------------------------------------------------------
 FeatureName: Undo/Redo/Clear
 
 Description:
-    Users can undo and redo their drawing actions, and clear the canvas.
-    An undo stack records each shape or line the user draws. Undoing pops
-    the latest action and pushes it onto a redo stack, so redo can restore
-    it. Drawing a new shape after an undo empties the redo stack. Clear
-    removes every element from the canvas.
+	Users are able to undo/redo actions. To address this we will create a stack
+	which keeps track of each drawing of a shape or line the user made.
+
 
 Reference:
-    - US4.005
+	- US4.005
 --------------------------------------------------------------------------------
-FeatureName: Text feature
+FeatureName: Text tool
 
 Description:
-	Users are able to add text boxes and text fields.
+	Users can click on the canvas to make a text box (or drag to size it) and type
+	into it. Clicking an existing box edits it again. A formatting bar sets the font,
+	size, bold, italic, underline, text colour and background, and works on the
+	selected text or on new typing if nothing is selected. Ctrl/Cmd+Enter finishes
+	and Escape cancels.
 
 
 Reference:
-	(list of the BUG/US involved in creating this feature)
+	- US4.003
+	- US4.009
 --------------------------------------------------------------------------------
-FeatureName: Fixing weird scribble method
+FeatureName: Straight line tool
 
 Description:
-	Currently, the straight line drawing method on the paint panel does nothing, we need
-	to address this feature and do something with it.
+	The old straight line drawing mode on the paint panel did nothing. It is now a
+	real tool: press, drag and release to draw a straight line between two points,
+	using the current colour and line width, with a preview while dragging.
 
 
 Reference:
-	(list of the BUG/US involved in creating this feature)
+	- US4.001
 --------------------------------------------------------------------------------
-FeatureName: arrow tool drawing method
+FeatureName: Arrow tool
 
 Description:
-	Users can use an arrow tool to draw arrows, an additional tool.
+	Users can use an arrow tool to draw arrows, an additional tool. It works like
+	the straight line tool and adds an arrowhead at the end. Arrows can be selected
+	by clicking the shaft or either side of the arrowhead.
+
+
 Reference:
-	(list of the BUG/US involved in creating this feature)
+	- US4.002
 --------------------------------------------------------------------------------
 FeatureName: Zooming in and out
 
 Description:
 	Users should be able to zoom in and out of their canvas view. This can help users with
-	weak eyes or smaller monitors have a better experience using our app.
+	weak eyes or smaller monitors have a better experience using our app. Zoom goes
+	from 25% to 400% with controls in the bottom right (zoom in, zoom out, reset to
+	100%), and the zoom tool zooms in on click and out on right click. Zoomed
+	drawings can be scrolled without changing the shapes' coordinates.
 
 
 Reference:
-	US4.007
+	- US4.007
+	- US4.008
 --------------------------------------------------------------------------------
 FeatureName: Keyboard controls
 
 Description:
 	Users can paint using only their keyboard for users who cannot use a mouse due to
-	disability reasons.
+	disability reasons. With "Keyboard drawing" turned on, the arrow keys move a
+	cursor on the canvas (shift moves 10), Enter or Space starts and finishes a shape,
+	and Escape cancels. Keys held down on other controls no longer start shapes by
+	accident, and switching windows cancels a half-drawn shape.
 
 
 Reference:
-	(list of the BUG/US involved in creating this feature)
+	- US4.004
+	- BUG4.012
+--------------------------------------------------------------------------------
+FeatureName: New paint interface and tools
+
+Description:
+	A ribbon-style toolbar with icons for every tool. New tools: a fill bucket that
+	fills an area with the current colour, a colour selector (dropper) that picks up a
+	colour from the drawing, and an eraser whose size follows the Width setting.
+
+
+Reference:
+	- US4.008
+--------------------------------------------------------------------------------
+FeatureName: Dark mode
+
+Description:
+	A toggle on the right side of the ribbon switches the interface to a dark theme,
+	which is easier on the eyes for users who are sensitive to bright screens.
+
+
+Reference:
+	- US4.008
+--------------------------------------------------------------------------------
+FeatureName: Resize and rotate
+
+Description:
+	A selected shape gets a frame with handles. Drag the square handles to resize
+	(shift keeps the proportions on corners) and drag the round knob to rotate (shift
+	snaps to 15 degrees). Both can be undone.
+
+
+Reference:
+	- US4.010
+--------------------------------------------------------------------------------
+FeatureName: Object eraser
+
+Description:
+	The eraser erases parts of the shapes themselves instead of painting white over
+	the canvas, so the erased holes move with a shape when it is dragged, resized or
+	rotated. One eraser stroke is undone in a single step.
+
+
+Reference:
+	- BUG4.011
 --------------------------------------------------------------------------------
 
 Possible features (to address accessibility):
 - color-blind selector
-- zooming in and out
 - fix so that when in fullscreen we can actually draw with a decent sized canvas
-- dark mode for the UI
-...
