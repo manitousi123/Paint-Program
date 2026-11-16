@@ -1,58 +1,104 @@
 package cs.utoronto.utm.assignment2.paint;
+
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.event.EventHandler;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
+import javafx.stage.Window;
+import java.util.EnumSet;
+import java.util.Set;
+
 /** Converts keyboard gestures to the same tool input used by the mouse. */
 public class KeyboardDrawingController {
     private final PaintPanel panel;
     private final Canvas cursorCanvas = new Canvas();
     private final StringProperty status = new SimpleStringProperty();
+    private final Set<KeyCode> heldActions = EnumSet.noneOf(KeyCode.class);
+    private final EventHandler<KeyEvent> controlPress = this::trackControlPress;
+    private final EventHandler<KeyEvent> release = event -> heldActions.remove(event.getCode());
+    private final ChangeListener<Window> windowListener = (observable, previous, next) -> watchWindow(previous, next);
+    private final ChangeListener<Boolean> windowFocus = (observable, previous, focused) -> {
+        if (!focused) { heldActions.clear(); cancelStroke(); }
+    };
     private double x = 150;
     private double y = 150;
     private boolean enabled;
     private boolean drawing;
-    private boolean activationHeld;
+
     public KeyboardDrawingController(PaintPanel panel) {
         this.panel = panel;
         cursorCanvas.setMouseTransparent(true);
         panel.setOnKeyPressed(this::keyPressed);
-        panel.setOnKeyReleased(event -> {
-            if (event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE) {
-                activationHeld = false;
-            }
-        });
+        panel.setOnKeyReleased(release);
         panel.focusedProperty().addListener((observable, oldValue, focused) -> {
             if (!focused) { cancelStroke(); }
             refreshCursor();
         });
+        panel.sceneProperty().addListener((observable, previous, next) -> watchScene(previous, next));
         panel.widthProperty().addListener(observable -> refreshCursor());
         panel.heightProperty().addListener(observable -> refreshCursor());
         refreshCursor();
     }
+
     public Canvas getCursorCanvas() { return cursorCanvas; }
     public ReadOnlyStringProperty statusProperty() { return status; }
     public boolean isEnabled() { return enabled; }
     public Point getCursorPosition() { return new Point(x, y); }
+
     public void setEnabled(boolean enabled) {
         cancelStroke();
         this.enabled = enabled;
         if (enabled) { panel.requestFocus(); }
         refreshCursor();
     }
+
     public void cancelStroke() {
         if (drawing) {
             drawing = false;
             panel.cancelDrawing();
         }
-        activationHeld = false;
+        // Keep held-key guards until release, including after Escape or a tool change.
         refreshCursor();
     }
+
+    private boolean actionKey(KeyCode code) { return code == KeyCode.ENTER || code == KeyCode.SPACE; }
+
+    private void trackControlPress(KeyEvent event) {
+        if (event.getTarget() != panel && actionKey(event.getCode())) {
+            heldActions.add(event.getCode());
+        }
+    }
+
+    private void watchScene(Scene previous, Scene next) {
+        if (previous != null) {
+            previous.removeEventFilter(KeyEvent.KEY_PRESSED, controlPress);
+            previous.removeEventFilter(KeyEvent.KEY_RELEASED, release);
+            previous.windowProperty().removeListener(windowListener);
+            watchWindow(previous.getWindow(), null);
+        }
+        heldActions.clear();
+        cancelStroke();
+        if (next != null) {
+            next.addEventFilter(KeyEvent.KEY_PRESSED, controlPress);
+            next.addEventFilter(KeyEvent.KEY_RELEASED, release);
+            next.windowProperty().addListener(windowListener);
+            watchWindow(null, next.getWindow());
+        }
+    }
+
+    private void watchWindow(Window previous, Window next) {
+        if (previous != null) { previous.focusedProperty().removeListener(windowFocus); }
+        if (next != null) { next.focusedProperty().addListener(windowFocus); }
+    }
+
     private void keyPressed(KeyEvent event) {
-        if (!enabled || event.isControlDown() || event.isAltDown() || event.isMetaDown()) { return; }
+        if (!enabled || !panel.isFocused() || event.isControlDown() || event.isAltDown() || event.isMetaDown()) { return; }
         double step = event.isShiftDown() ? 10 : 1;
         switch (event.getCode()) {
             case LEFT -> x = Math.max(0, x - step);
@@ -60,14 +106,16 @@ public class KeyboardDrawingController {
             case UP -> y = Math.max(0, y - step);
             case DOWN -> y = Math.min(panel.getDrawingHeight() - 1, y + step);
             case ENTER, SPACE -> {
-                if (!activationHeld) {
-                    activationHeld = true;
+                boolean ready = heldActions.isEmpty();
+                boolean firstPress = heldActions.add(event.getCode());
+                if (ready && firstPress) {
                     if (drawing) {
                         drawing = false;
                         panel.finishDrawing(new Point(x, y));
                     } else {
-                        drawing = true;
+                        drawing = !panel.toolCompletesOnPress();
                         panel.startDrawing(new Point(x, y));
+                        if (!drawing) { panel.finishDrawing(new Point(x, y)); }
                     }
                 }
                 refreshCursor();
@@ -85,24 +133,24 @@ public class KeyboardDrawingController {
         refreshCursor();
         event.consume();
     }
+
     private void refreshCursor() {
+        x = Math.max(0, Math.min(panel.getDrawingWidth() - 1, x));
+        y = Math.max(0, Math.min(panel.getDrawingHeight() - 1, y));
         cursorCanvas.setWidth(panel.getWidth());
         cursorCanvas.setHeight(panel.getHeight());
         var graphics = cursorCanvas.getGraphicsContext2D();
         graphics.clearRect(0, 0, cursorCanvas.getWidth(), cursorCanvas.getHeight());
         if (enabled && panel.isFocused()) {
-            double screenX = x * panel.getZoom();
-            double screenY = y * panel.getZoom();
-            graphics.setStroke(Color.BLACK);
-            graphics.setLineWidth(4);
+            double screenX = x * panel.getZoom(), screenY = y * panel.getZoom();
+            graphics.setStroke(Color.BLACK); graphics.setLineWidth(4);
             graphics.strokeLine(screenX - 8, screenY, screenX + 8, screenY);
             graphics.strokeLine(screenX, screenY - 8, screenX, screenY + 8);
-            graphics.setStroke(Color.WHITE);
-            graphics.setLineWidth(2);
+            graphics.setStroke(Color.WHITE); graphics.setLineWidth(2);
             graphics.strokeLine(screenX - 8, screenY, screenX + 8, screenY);
             graphics.strokeLine(screenX, screenY - 8, screenX, screenY + 8);
         }
         status.set(!enabled ? "Keyboard drawing off"
-                : "Cursor: " + (int) x + ", " + (int) y + (drawing ? " - drawing" : " - ready"));
+                : "Cursor: " + (int)x + ", " + (int)y + (drawing ? " — drawing" : " — ready"));
     }
 }
