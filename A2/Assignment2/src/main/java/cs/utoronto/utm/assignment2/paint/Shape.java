@@ -20,6 +20,9 @@ public interface Shape {
                 && point.y >= b.getMinY() - HIT_TOLERANCE && point.y <= b.getMaxY() + HIT_TOLERANCE;
     }
 
+    /** Whether a newly drawn object should immediately show selection controls. */
+    default boolean autoSelectAfterCreation() { return true; }
+
     Shape copy(double dx, double dy);
 
     static double distanceToSegment(Point p, Point a, Point b) {

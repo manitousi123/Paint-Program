@@ -45,7 +45,7 @@ public class TextShape implements Shape {
         this.width = width;
         this.height = height;
         this.format = format;
-        this.style = style;
+        this.style = new DrawingStyle(style.getColor());
     }
 
     public StyledText getDocument() { return document; }
@@ -74,6 +74,9 @@ public class TextShape implements Shape {
     }
 
     @Override
+    public boolean autoSelectAfterCreation() { return false; }
+
+    @Override
     public Bounds getBounds() {
         if (width > 0 && height > 0) {
             return new BoundingBox(position.x, position.y, width, height);
@@ -96,14 +99,8 @@ public class TextShape implements Shape {
         if (width <= 0 || height <= 0) {
             graphics.setFont(format.getFont());
             graphics.setTextBaseline(VPos.TOP);
-            graphics.setLineWidth(style.getLineWidth());
-            if (style.isFilled()) {
-                graphics.setFill(style.getColor());
-                graphics.fillText(text, position.x, position.y);
-            } else {
-                graphics.setStroke(style.getColor());
-                graphics.strokeText(text, position.x, position.y);
-            }
+            graphics.setFill(style.getColor());
+            graphics.fillText(text, position.x, position.y);
         } else {
             if (format.getBackground() != null) {
                 graphics.setFill(format.getBackground());

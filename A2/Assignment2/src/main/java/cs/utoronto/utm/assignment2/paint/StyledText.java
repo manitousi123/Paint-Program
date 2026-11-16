@@ -3,7 +3,6 @@ package cs.utoronto.utm.assignment2.paint;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.text.TextFlow;
-import javafx.scene.paint.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -88,11 +87,7 @@ public final class StyledText {
             node.setFont(run.format().getFont());
             node.setUnderline(run.format().isUnderline());
             node.setStrikethrough(run.format().isStrikethrough());
-            node.setFill(run.style().isFilled() ? run.style().getColor() : Color.TRANSPARENT);
-            if (!run.style().isFilled()) {
-                node.setStroke(run.style().getColor());
-                node.setStrokeWidth(run.style().getLineWidth());
-            }
+            node.setFill(run.style().getColor());
             node.setMouseTransparent(true);
             flow.getChildren().add(node);
         }

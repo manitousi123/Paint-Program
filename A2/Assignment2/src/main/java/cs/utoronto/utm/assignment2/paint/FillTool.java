@@ -22,8 +22,9 @@ public class FillTool implements DrawingTool {
         if (colour.getOpacity() == 0) { return; }
         WritableImage image = panel.renderArtwork();
         int width = (int)image.getWidth(), height = (int)image.getHeight();
-        int x = Math.max(0, Math.min(width - 1, (int)point.x));
-        int y = Math.max(0, Math.min(height - 1, (int)point.y));
+        var bounds = panel.getDrawingBounds();
+        int x = Math.max(0, Math.min(width - 1, (int)Math.floor(point.x - bounds.getMinX())));
+        int y = Math.max(0, Math.min(height - 1, (int)Math.floor(point.y - bounds.getMinY())));
         int[] source = new int[width * height];
         image.getPixelReader().getPixels(0, 0, width, height, PixelFormat.getIntArgbInstance(), source, 0, width);
         int target = source[y * width + x];
@@ -66,6 +67,6 @@ public class FillTool implements DrawingTool {
         WritableImage filled = new WritableImage(patchWidth, patchHeight);
         filled.getPixelWriter().setPixels(0, 0, patchWidth, patchHeight,
                 PixelFormat.getIntArgbInstance(), patch, 0, patchWidth);
-        model.addShape(new RasterShape(minX, minY, filled));
+        model.addShape(new RasterShape(minX + bounds.getMinX(), minY + bounds.getMinY(), filled));
     }
 }

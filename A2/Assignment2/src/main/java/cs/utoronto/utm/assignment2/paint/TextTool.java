@@ -3,6 +3,7 @@ package cs.utoronto.utm.assignment2.paint;
 import javafx.beans.property.*;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Affine;
+import javafx.geometry.Rectangle2D;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
@@ -22,8 +23,9 @@ public class TextTool implements DrawingTool {
     private ErasedShape draftMask;
     private Affine draftTransform = new Affine();
     private Point anchor;
-    private Color textColour;
+    private Color textColour = Color.BLACK;
     private double areaWidth = 300, areaHeight = 300;
+    private double areaMinX, areaMinY;
 
     public TextTool(PaintModel model) {
         this.model = model;
@@ -55,9 +57,7 @@ public class TextTool implements DrawingTool {
     public boolean canUndoEdit() { return !undo.isEmpty(); }
     public boolean canRedoEdit() { return !redo.isEmpty(); }
     public DrawingStyle getDrawingStyle() {
-        DrawingStyle current = draft.get() == null ? model.getCurrentStyle() : draft.get().getStyle();
-        return textColour == null ? current
-                : new DrawingStyle(textColour, current.isFilled(), current.getLineWidth());
+        return new DrawingStyle(textColour);
     }
 
     public void setSelected(boolean value) {
@@ -90,7 +90,7 @@ public class TextTool implements DrawingTool {
         saveEdit();
         StyledText changed = draft.get().getDocument().format(Math.min(getAnchor(), getCaret()),
                 Math.max(getAnchor(), getCaret()), run -> new TextRun(run.text(), run.format(),
-                        new DrawingStyle(value, run.style().isFilled(), run.style().getLineWidth())));
+                        new DrawingStyle(value)));
         draft.set(draft.get().withDocument(changed));
     }
 
@@ -144,12 +144,19 @@ public class TextTool implements DrawingTool {
         if (draft.get() == null) { return; }
         double w = Math.max(64, Math.min(areaWidth, width));
         double h = Math.max(40, Math.min(areaHeight, height));
-        x = Math.max(0, Math.min(areaWidth - w, x));
-        y = Math.max(0, Math.min(areaHeight - h, y));
+        x = Math.max(areaMinX, Math.min(areaMinX + areaWidth - w, x));
+        y = Math.max(areaMinY, Math.min(areaMinY + areaHeight - h, y));
         draft.set(draft.get().withBounds(x, y, w, h));
     }
     @Override
-    public void drawingAreaChanged(double width, double height) { areaWidth = width; areaHeight = height; }
+    public void drawingAreaChanged(double width, double height) {
+        drawingAreaChanged(new Rectangle2D(0, 0, width, height));
+    }
+    @Override
+    public void drawingAreaChanged(Rectangle2D bounds) {
+        areaMinX = bounds.getMinX(); areaMinY = bounds.getMinY();
+        areaWidth = bounds.getWidth(); areaHeight = bounds.getHeight();
+    }
 
     @Override
     public void mousePressed(Point point) {

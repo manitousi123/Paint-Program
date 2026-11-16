@@ -50,9 +50,6 @@ public class View implements EventHandler<ActionEvent>, Observer {
     public View(PaintModel model, Stage stage) {
         this.paintModel = model;
         this.textTool = new TextTool(model);
-        model.currentStyleProperty().addListener((observable, previous, current) -> {
-            if (!previous.getColor().equals(current.getColor())) { textTool.setColour(current.getColor()); }
-        });
 
         this.paintPanel = new PaintPanel(this.paintModel);
         this.textEditor = new TextBoxEditor(this.textTool, this.paintPanel);
@@ -66,7 +63,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
             BorderPane root = new BorderPane();
             root.getStyleClass().add("paint-root");
             HBox ribbon = new HBox(this.shapeChooserPanel,
-                    new DrawingSettingsPanel(this.paintModel, this.textTool));
+                    new DrawingSettingsPanel(this.paintModel));
             ToggleButton darkMode = new ToggleButton("Dark mode");
             darkMode.setId("darkModeToggle");
             darkMode.setAccessibleText("Dark mode");
@@ -136,7 +133,8 @@ public class View implements EventHandler<ActionEvent>, Observer {
         keyboard.statusProperty().addListener((observable, previous, current) -> {
             if (keyboard.isEnabled() && paintPanel.isFocused()) {
                 Point point = keyboard.getCursorPosition();
-                showCursorPosition(point.x, point.y);
+                showCursorPosition(point.x - paintPanel.getDrawingBounds().getMinX(),
+                        point.y - paintPanel.getDrawingBounds().getMinY());
             }
         });
         Region spacer = new Region();

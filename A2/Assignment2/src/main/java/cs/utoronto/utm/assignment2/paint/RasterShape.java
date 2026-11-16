@@ -18,6 +18,9 @@ public class RasterShape implements Shape {
     }
 
     @Override
+    public boolean autoSelectAfterCreation() { return false; }
+
+    @Override
     public Bounds getBounds() { return new BoundingBox(x, y, image.getWidth(), image.getHeight()); }
 
     @Override

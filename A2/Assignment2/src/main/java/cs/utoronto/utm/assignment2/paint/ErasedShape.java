@@ -79,6 +79,9 @@ public final class ErasedShape implements Shape {
     }
 
     @Override
+    public boolean autoSelectAfterCreation() { return source.autoSelectAfterCreation(); }
+
+    @Override
     public Bounds getBounds() { return source.getBounds(); }
 
     @Override

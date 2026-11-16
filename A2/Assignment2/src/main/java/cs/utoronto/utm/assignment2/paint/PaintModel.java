@@ -37,7 +37,7 @@ public class PaintModel extends Observable {
 
     /** Adds a new shape on top of the drawing. Can be undone. */
     public void addShape(Shape shape) {
-        selected = shape;
+        selected = shape.autoSelectAfterCreation() ? shape : null;
         run(new AddShapeCommand(shapes, shape));
     }
 
@@ -153,8 +153,8 @@ public class PaintModel extends Observable {
         }
         clipboard = clipboard.copy(PASTE_OFFSET, PASTE_OFFSET);
         Shape pasted = clipboard.copy(0, 0);
-        selected = pasted;
         addShape(pasted);
+        select(pasted);
     }
 
     /** True when a shape is selected, so Cut and Copy have something to act on. */

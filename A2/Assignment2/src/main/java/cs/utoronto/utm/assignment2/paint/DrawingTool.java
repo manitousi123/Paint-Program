@@ -1,6 +1,7 @@
 package cs.utoronto.utm.assignment2.paint;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.geometry.Rectangle2D;
 
 /**
  * Strategy for one drawing mode.
@@ -20,6 +21,10 @@ public interface DrawingTool {
     default void cancel() {}
 
     default void drawingAreaChanged(double width, double height) {}
+
+    default void drawingAreaChanged(Rectangle2D bounds) {
+        drawingAreaChanged(bounds.getWidth(), bounds.getHeight());
+    }
 
     default boolean hidesShape(Shape shape) { return false; }
 

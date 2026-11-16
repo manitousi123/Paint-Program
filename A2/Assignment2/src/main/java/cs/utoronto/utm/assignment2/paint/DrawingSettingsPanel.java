@@ -10,7 +10,6 @@ import java.util.List;
 /** Shape style controls and the shared top colour palette. */
 public class DrawingSettingsPanel extends HBox {
     private final PaintModel model;
-    private final TextTool textTool;
     private final ColorPicker colour = new ColorPicker();
     private final ComboBox<String> fill = new ComboBox<>();
     private final ComboBox<Integer> width = new ComboBox<>();
@@ -18,11 +17,8 @@ public class DrawingSettingsPanel extends HBox {
     private final List<Button> swatches = new ArrayList<>();
     private boolean updating;
 
-    public DrawingSettingsPanel(PaintModel model) { this(model, null); }
-
-    public DrawingSettingsPanel(PaintModel model, TextTool textTool) {
+    public DrawingSettingsPanel(PaintModel model) {
         this.model = model;
-        this.textTool = textTool;
         setAlignment(Pos.CENTER_LEFT);
         fill.getItems().addAll("Filled", "Outline");
         fill.setId("fillStylePicker"); fill.setAccessibleText("Shape fill style");
@@ -94,7 +90,6 @@ public class DrawingSettingsPanel extends HBox {
     private void chooseColour(Color value) {
         DrawingStyle old = model.getCurrentStyle();
         model.setCurrentStyle(new DrawingStyle(value, old.isFilled(), old.getLineWidth()));
-        if (textTool != null && textTool.selectedProperty().get()) { textTool.setColour(value); }
     }
 
     private void refresh() {

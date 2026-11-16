@@ -22,6 +22,9 @@ public class Squiggle implements Shape {
     }
 
     @Override
+    public boolean autoSelectAfterCreation() { return false; }
+
+    @Override
     public Bounds getBounds() {
         if (points.isEmpty()) {
             return new BoundingBox(0, 0, 0, 0);

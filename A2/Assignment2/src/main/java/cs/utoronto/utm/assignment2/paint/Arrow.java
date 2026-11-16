@@ -6,6 +6,9 @@ import javafx.scene.canvas.GraphicsContext;
 public class Arrow extends Line {
     public Arrow(Point start, Point end, DrawingStyle style) { super(start, end, style); }
 
+    @Override
+    public Arrow withEndpoints(Point start, Point end) { return new Arrow(start, end, getStyle()); }
+
     /** Must return an Arrow; the inherited Line.copy() would drop the arrowhead. */
     @Override
     public Shape copy(double dx, double dy) {

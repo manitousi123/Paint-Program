@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javafx.geometry.BoundingBox;
+import javafx.geometry.Rectangle2D;
 
 /** Removes painted pixels from affected objects; each stroke is one undoable change. */
 public class EraserTool implements DrawingTool {
@@ -17,11 +18,19 @@ public class EraserTool implements DrawingTool {
     private double size;
     private double areaWidth = 300;
     private double areaHeight = 300;
+    private double areaMinX, areaMinY;
 
     public EraserTool(PaintModel model) { this.model = model; }
 
     @Override
-    public void drawingAreaChanged(double width, double height) { areaWidth = width; areaHeight = height; }
+    public void drawingAreaChanged(double width, double height) {
+        drawingAreaChanged(new Rectangle2D(0, 0, width, height));
+    }
+    @Override
+    public void drawingAreaChanged(Rectangle2D bounds) {
+        areaMinX = bounds.getMinX(); areaMinY = bounds.getMinY();
+        areaWidth = bounds.getWidth(); areaHeight = bounds.getHeight();
+    }
 
     @Override
     public void mousePressed(Point point) {
@@ -41,15 +50,16 @@ public class EraserTool implements DrawingTool {
     public void mouseReleased(Point point) {
         if (points.isEmpty()) { return; }
         mouseDragged(point);
-        double minX = areaWidth, minY = areaHeight, maxX = 0, maxY = 0;
+        double minX = Double.POSITIVE_INFINITY, minY = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY;
         for (Point p : points) {
             minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
             maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
         }
-        minX = Math.max(0, Math.floor(minX - size / 2 - 1));
-        minY = Math.max(0, Math.floor(minY - size / 2 - 1));
-        maxX = Math.min(areaWidth, Math.ceil(maxX + size / 2 + 1));
-        maxY = Math.min(areaHeight, Math.ceil(maxY + size / 2 + 1));
+        minX = Math.max(areaMinX, Math.floor(minX - size / 2 - 1));
+        minY = Math.max(areaMinY, Math.floor(minY - size / 2 - 1));
+        maxX = Math.min(areaMinX + areaWidth, Math.ceil(maxX + size / 2 + 1));
+        maxY = Math.min(areaMinY + areaHeight, Math.ceil(maxY + size / 2 + 1));
         var bounds = new BoundingBox(minX, minY, Math.max(1, maxX - minX), Math.max(1, maxY - minY));
         Map<Shape, Shape> replacements = new LinkedHashMap<>();
         for (Shape shape : model.getShapes()) {

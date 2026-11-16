@@ -66,10 +66,11 @@ public class TextBoxEditor extends Pane {
                 double dx = now.getX() - pointerStart.getX(), dy = now.getY() - pointerStart.getY();
                 double left = resizeStart.getMinX(), top = resizeStart.getMinY();
                 double right = resizeStart.getMaxX(), bottom = resizeStart.getMaxY();
-                if (horizontal[index] < 0) { left = Math.max(0, Math.min(right - 64, left + dx)); }
-                if (horizontal[index] > 0) { right = Math.min(panel.getDrawingWidth(), Math.max(left + 64, right + dx)); }
-                if (vertical[index] < 0) { top = Math.max(0, Math.min(bottom - 40, top + dy)); }
-                if (vertical[index] > 0) { bottom = Math.min(panel.getDrawingHeight(), Math.max(top + 40, bottom + dy)); }
+                var bounds = panel.getDrawingBounds();
+                if (horizontal[index] < 0) { left = Math.max(bounds.getMinX(), Math.min(right - 64, left + dx)); }
+                if (horizontal[index] > 0) { right = Math.min(bounds.getMaxX(), Math.max(left + 64, right + dx)); }
+                if (vertical[index] < 0) { top = Math.max(bounds.getMinY(), Math.min(bottom - 40, top + dy)); }
+                if (vertical[index] > 0) { bottom = Math.min(bounds.getMaxY(), Math.max(top + 40, bottom + dy)); }
                 tool.resizeBox(left, top, right - left, bottom - top);
                 event.consume();
             });
@@ -98,6 +99,7 @@ public class TextBoxEditor extends Pane {
         resize(panel.getDrawingWidth(), panel.getDrawingHeight());
         Affine transform = new Affine();
         transform.appendScale(panel.getZoom(), panel.getZoom());
+        transform.appendTranslation(-panel.getDrawingBounds().getMinX(), -panel.getDrawingBounds().getMinY());
         transform.append(tool.getDraftTransform());
         getTransforms().setAll(transform);
         TextShape draft = tool.getDraft();

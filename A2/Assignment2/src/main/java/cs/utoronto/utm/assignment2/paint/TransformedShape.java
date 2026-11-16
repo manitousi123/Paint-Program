@@ -41,6 +41,9 @@ public final class TransformedShape implements Shape {
     }
 
     @Override
+    public boolean autoSelectAfterCreation() { return source.autoSelectAfterCreation(); }
+
+    @Override
     public Bounds getBounds() { return transform.transform(source.getBounds()); }
 
     @Override
