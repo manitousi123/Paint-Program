@@ -7,6 +7,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
@@ -14,11 +15,20 @@ import javafx.stage.Window;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** Converts keyboard gestures to the same tool input used by the mouse. */
+/**
+ * Converts keyboard gestures to the same tool input used by the mouse.
+ * Arrows move the cursor, Enter/Space starts and finishes, Escape cancels.
+ */
 public class KeyboardDrawingController {
+    /** Shift + arrow moves 10. */
+    private static final double FAST_STEP = 10;
+    /** Size of the crosshair. */
+    private static final double CROSSHAIR_ARM = 8;
+
     private final PaintPanel panel;
     private final Canvas cursorCanvas = new Canvas();
     private final StringProperty status = new SimpleStringProperty();
+    /** Enter/Space keys being held, so holding the key down doesn't keep triggering. */
     private final Set<KeyCode> heldActions = EnumSet.noneOf(KeyCode.class);
     private final EventHandler<KeyEvent> controlPress = this::trackControlPress;
     private final EventHandler<KeyEvent> release = event -> heldActions.remove(event.getCode());
@@ -26,9 +36,11 @@ public class KeyboardDrawingController {
     private final ChangeListener<Boolean> windowFocus = (observable, previous, focused) -> {
         if (!focused) { heldActions.clear(); cancelStroke(); }
     };
-    private double x = 150;
-    private double y = 150;
+    /** Cursor position, starts in the middle. */
+    private double x = PaintPanel.INITIAL_SIZE / 2;
+    private double y = PaintPanel.INITIAL_SIZE / 2;
     private boolean enabled;
+    /** True while a shape is being drawn with the keyboard. */
     private boolean drawing;
 
     public KeyboardDrawingController(PaintPanel panel) {
@@ -99,7 +111,7 @@ public class KeyboardDrawingController {
 
     private void keyPressed(KeyEvent event) {
         if (!enabled || !panel.isFocused() || event.isControlDown() || event.isAltDown() || event.isMetaDown()) { return; }
-        double step = event.isShiftDown() ? 10 : 1;
+        double step = event.isShiftDown() ? FAST_STEP : 1;
         switch (event.getCode()) {
             case LEFT -> x = Math.max(0, x - step);
             case RIGHT -> x = Math.min(panel.getDrawingWidth() - 1, x + step);
@@ -134,6 +146,14 @@ public class KeyboardDrawingController {
         event.consume();
     }
 
+    private static void drawCrosshair(GraphicsContext graphics, double x, double y, Color colour, double width) {
+        graphics.setStroke(colour);
+        graphics.setLineWidth(width);
+        graphics.strokeLine(x - CROSSHAIR_ARM, y, x + CROSSHAIR_ARM, y);
+        graphics.strokeLine(x, y - CROSSHAIR_ARM, x, y + CROSSHAIR_ARM);
+    }
+
+    /** Keeps the cursor on the paper and redraws it. */
     private void refreshCursor() {
         x = Math.max(0, Math.min(panel.getDrawingWidth() - 1, x));
         y = Math.max(0, Math.min(panel.getDrawingHeight() - 1, y));
@@ -143,12 +163,9 @@ public class KeyboardDrawingController {
         graphics.clearRect(0, 0, cursorCanvas.getWidth(), cursorCanvas.getHeight());
         if (enabled && panel.isFocused()) {
             double screenX = x * panel.getZoom(), screenY = y * panel.getZoom();
-            graphics.setStroke(Color.BLACK); graphics.setLineWidth(4);
-            graphics.strokeLine(screenX - 8, screenY, screenX + 8, screenY);
-            graphics.strokeLine(screenX, screenY - 8, screenX, screenY + 8);
-            graphics.setStroke(Color.WHITE); graphics.setLineWidth(2);
-            graphics.strokeLine(screenX - 8, screenY, screenX + 8, screenY);
-            graphics.strokeLine(screenX, screenY - 8, screenX, screenY + 8);
+            // black then white so you can see it on any colour
+            drawCrosshair(graphics, screenX, screenY, Color.BLACK, 4);
+            drawCrosshair(graphics, screenX, screenY, Color.WHITE, 2);
         }
         status.set(!enabled ? "Keyboard drawing off"
                 : "Cursor: " + (int)x + ", " + (int)y + (drawing ? " — drawing" : " — ready"));

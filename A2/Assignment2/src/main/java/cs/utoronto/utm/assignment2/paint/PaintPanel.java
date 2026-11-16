@@ -11,20 +11,31 @@ import javafx.scene.paint.Color;
 import java.util.Objects;
 import java.util.Observable;
 import java.util.Observer;
-/** Drawing surface shared by mouse and keyboard input. */
+/**
+ * Drawing surface shared by mouse and keyboard input.
+ * Redraws all the shapes when the model changes and passes mouse input to the current tool.
+ * The drawing size is in un-zoomed pixels, the canvas on screen is that times the zoom.
+ */
 public class PaintPanel extends Canvas implements Observer {
-    private static final double DRAWING_WIDTH = 300;
-    private static final double DRAWING_HEIGHT = 300;
+    /** Starting size of the paper before the window resizes it. */
+    public static final double INITIAL_SIZE = 300;
+    public static final double MIN_ZOOM = 0.25;
+    public static final double MAX_ZOOM = 4;
+    /** Zoom in/out steps through these. */
+    public static final double[] ZOOM_LEVELS = {MIN_ZOOM, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, MAX_ZOOM};
+
     private final PaintModel model;
     private final KeyboardDrawingController keyboardController;
     private DrawingTool tool;
     private final SelectionOverlay selectionOverlay;
+    /** While dragging a selection handle, draw the preview instead of the original. */
     private Shape transformOriginal, transformPreview;
-    private double drawingWidth = DRAWING_WIDTH;
-    private double drawingHeight = DRAWING_HEIGHT;
+    private double drawingWidth = INITIAL_SIZE;
+    private double drawingHeight = INITIAL_SIZE;
     private final ReadOnlyDoubleWrapper zoom = new ReadOnlyDoubleWrapper(1);
+
     public PaintPanel(PaintModel model) {
-        super(DRAWING_WIDTH, DRAWING_HEIGHT);
+        super(INITIAL_SIZE, INITIAL_SIZE);
         this.model = model;
         this.tool = new CircleTool(model);
         this.keyboardController = new KeyboardDrawingController(this);
@@ -53,6 +64,7 @@ public class PaintPanel extends Canvas implements Observer {
     public SelectionOverlay getSelectionOverlay() { return selectionOverlay; }
     public boolean isEditingShape(Shape shape) { return tool.hidesShape(shape); }
     public boolean isTextTool() { return tool instanceof TextTool; }
+    /** Show preview in place of original while dragging. Pass nulls to stop. */
     public void previewTransform(Shape original, Shape preview) {
         transformOriginal = original; transformPreview = preview; redraw();
     }
@@ -63,13 +75,13 @@ public class PaintPanel extends Canvas implements Observer {
     public ReadOnlyDoubleProperty zoomProperty() { return zoom.getReadOnlyProperty(); }
     public boolean toolCompletesOnPress() { return tool.completesOnPress(); }
 
+    /** Go to the next zoom level up or down. */
     public void changeZoom(boolean increase) {
-        double[] levels = {0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4};
         if (increase) {
-            for (double level : levels) { if (level > getZoom()) { setZoom(level); return; } }
+            for (double level : ZOOM_LEVELS) { if (level > getZoom()) { setZoom(level); return; } }
         } else {
-            for (int i = levels.length - 1; i >= 0; i--) {
-                if (levels[i] < getZoom()) { setZoom(levels[i]); return; }
+            for (int i = ZOOM_LEVELS.length - 1; i >= 0; i--) {
+                if (ZOOM_LEVELS[i] < getZoom()) { setZoom(ZOOM_LEVELS[i]); return; }
             }
         }
     }
@@ -84,6 +96,7 @@ public class PaintPanel extends Canvas implements Observer {
         return canvas.snapshot(null, null);
     }
 
+    /** Colour on the canvas at point (used by the dropper). */
     public Color sampleColour(Point point) {
         SnapshotParameters parameters = new SnapshotParameters();
         parameters.setFill(Color.WHITE);
@@ -106,7 +119,7 @@ public class PaintPanel extends Canvas implements Observer {
     }
 
     public void setZoom(double zoom) {
-        if (!Double.isFinite(zoom) || zoom < 0.25 || zoom > 4) {
+        if (!Double.isFinite(zoom) || zoom < MIN_ZOOM || zoom > MAX_ZOOM) {
             throw new IllegalArgumentException("Zoom must be between 25% and 400%");
         }
         this.zoom.set(zoom);
@@ -119,6 +132,7 @@ public class PaintPanel extends Canvas implements Observer {
         tool.drawingAreaChanged(drawingWidth, drawingHeight);
         redraw();
     }
+    /** Screen position to drawing position, kept inside the paper. */
     private Point drawingPoint(double x, double y) {
         return new Point(Math.max(0, Math.min(drawingWidth - 1, x / getZoom())),
                 Math.max(0, Math.min(drawingHeight - 1, y / getZoom())));
@@ -153,6 +167,7 @@ public class PaintPanel extends Canvas implements Observer {
     }
     @Override
     public void update(Observable observable, Object argument) { redraw(); }
+    /** Draws every shape oldest first, then the tool's preview on top. */
     private void redraw() {
         GraphicsContext graphics = getGraphicsContext2D();
         graphics.setTransform(1, 0, 0, 1, 0, 0);

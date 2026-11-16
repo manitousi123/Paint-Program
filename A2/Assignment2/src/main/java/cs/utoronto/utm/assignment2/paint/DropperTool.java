@@ -12,8 +12,6 @@ public class DropperTool implements DrawingTool {
 
     @Override
     public void mousePressed(Point point) {
-        DrawingStyle current = model.getCurrentStyle();
-        model.setCurrentStyle(new DrawingStyle(panel.sampleColour(point),
-                current.isFilled(), current.getLineWidth()));
+        model.setCurrentStyle(model.getCurrentStyle().withColor(panel.sampleColour(point)));
     }
 }

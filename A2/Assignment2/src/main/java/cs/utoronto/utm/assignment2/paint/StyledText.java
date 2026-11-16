@@ -34,8 +34,8 @@ public final class StyledText {
     }
 
     public String getText() { return text; }
-    public List<TextRun> getRuns() { return runs; }
 
+    /** The run at index (the last run if index is past the end). */
     public TextRun runAt(int index) {
         int position = 0;
         for (TextRun run : runs) {
@@ -45,6 +45,7 @@ public final class StyledText {
         return runs.isEmpty() ? null : runs.get(runs.size() - 1);
     }
 
+    /** The runs between from and to. */
     private List<TextRun> slice(int from, int to) {
         List<TextRun> result = new ArrayList<>();
         int position = 0;
@@ -57,6 +58,7 @@ public final class StyledText {
         return result;
     }
 
+    /** Replaces the text from..to with value. */
     public StyledText replace(int from, int to, String value, TextFormat format, DrawingStyle style) {
         List<TextRun> result = slice(0, from);
         result.add(new TextRun(value, format, style));
@@ -64,6 +66,7 @@ public final class StyledText {
         return new StyledText(result);
     }
 
+    /** Applies change to the runs from..to. */
     public StyledText format(int from, int to, UnaryOperator<TextRun> change) {
         List<TextRun> result = slice(0, from);
         for (TextRun run : slice(from, to)) { result.add(change.apply(run)); }
@@ -71,6 +74,7 @@ public final class StyledText {
         return new StyledText(result);
     }
 
+    /** TextFlow of this text wrapped to width. */
     public TextFlow createFlow(double width, TextAlignment alignment) {
         TextFlow flow = new TextFlow();
         fill(flow);
@@ -81,6 +85,7 @@ public final class StyledText {
         return flow;
     }
 
+    /** Puts one Text node per run into flow. */
     public void fill(TextFlow flow) {
         flow.getChildren().clear();
         for (TextRun run : runs) {

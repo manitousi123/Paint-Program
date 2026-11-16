@@ -11,6 +11,9 @@ import javafx.scene.paint.Color;
 
 /** Formatting bar for the selected Text tool. Character settings affect selected text or subsequent typing. */
 public class TextSettingsPanel extends FlowPane {
+    /** Allowed font sizes. */
+    private static final double MIN_FONT_SIZE = 6, MAX_FONT_SIZE = 144;
+
     private final ComboBox<String> family = new ComboBox<>();
     private final ComboBox<String> size = new ComboBox<>();
     private final ToggleButton bold = new ToggleButton("B");
@@ -23,6 +26,7 @@ public class TextSettingsPanel extends FlowPane {
     private final ColorPicker colour = new ColorPicker();
     private final TextTool tool;
     private final TextBoxEditor editor;
+    /** Stops the listeners from firing while reload() updates the controls. */
     private boolean updating;
 
     public TextSettingsPanel(TextTool tool, TextBoxEditor editor) {
@@ -112,12 +116,13 @@ public class TextSettingsPanel extends FlowPane {
         updating = false;
     }
 
+    /** Sends the settings to the text tool. Bad font sizes are ignored. */
     private void applyFormat() {
         if (updating || family.getValue() == null) { return; }
         double fontSize;
         try {
             fontSize = Double.parseDouble(size.getEditor().getText());
-            if (!Double.isFinite(fontSize) || fontSize < 6 || fontSize > 144) { reload(); return; }
+            if (!Double.isFinite(fontSize) || fontSize < MIN_FONT_SIZE || fontSize > MAX_FONT_SIZE) { reload(); return; }
         } catch (NumberFormatException exception) { reload(); return; }
         TextAlignment align = "Centre".equals(alignment.getValue()) ? TextAlignment.CENTER
                 : "Right".equals(alignment.getValue()) ? TextAlignment.RIGHT : TextAlignment.LEFT;

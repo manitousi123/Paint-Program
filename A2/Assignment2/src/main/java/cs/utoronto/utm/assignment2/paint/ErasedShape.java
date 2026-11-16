@@ -13,14 +13,24 @@ import javafx.scene.transform.NonInvertibleTransformException;
 import java.util.Arrays;
 import java.util.function.Consumer;
 
-/** A shape with an attached transparency mask. Its holes move with the object. */
+/**
+ * A shape with an attached transparency mask. Its holes move with the object.
+ * The mask alpha is how much of each pixel got erased (255 = all of it).
+ * Erasing the same shape again adds to the mask instead of wrapping it again.
+ */
 public final class ErasedShape implements Shape {
-    // Includes the stroke outside geometric bounds (the UI's maximum line width is 10).
-    private static final int PADDING = 12;
+    /** Extra space for thick lines that go outside the shape's bounds. */
+    private static final int PADDING = DrawingStyle.MAX_LINE_WIDTH + 2;
+    /** Pixel counts as erased for clicking once it's half erased. */
+    private static final int ERASED_HIT_ALPHA = 128;
+    private static final int OPAQUE = 255;
+
     private final Shape source;
     private final WritableImage mask;
     private final double maskX, maskY;
+    /** The source drawn with the mask applied, this is what draw() uses. */
     private final Raster raster;
+    /** True if everything got erased. */
     private final boolean empty;
     private record Raster(double x, double y, WritableImage image) {}
 
@@ -29,13 +39,14 @@ public final class ErasedShape implements Shape {
         raster = render(source);
         int width = (int)raster.image().getWidth(), height = (int)raster.image().getHeight();
         int[] pixels = pixels(raster.image());
+        // lower each pixel's alpha by how much of it was erased
         boolean anyVisible = false;
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 int index = y * width + x;
                 int alpha = pixels[index] >>> 24;
                 int erased = maskAlpha(raster.x() + x, raster.y() + y);
-                alpha = (alpha * (255 - erased) + 127) / 255;
+                alpha = (alpha * (OPAQUE - erased) + OPAQUE / 2) / OPAQUE;
                 pixels[index] = alpha == 0 ? 0 : (pixels[index] & 0x00ffffff) | (alpha << 24);
                 anyVisible |= alpha != 0;
             }
@@ -49,7 +60,10 @@ public final class ErasedShape implements Shape {
     public boolean isEmpty() { return empty; }
     public ErasedShape withSource(Shape changed) { return new ErasedShape(changed, mask, maskX, maskY); }
 
-    /** Returns the same object when the stroke does not erase any painted pixels. */
+    /**
+     * Returns the same object when the stroke does not erase any painted pixels,
+     * null if the whole shape got erased, otherwise the erased shape.
+     */
     public static Shape erase(Shape shape, Bounds strokeBounds, Consumer<GraphicsContext> stroke) {
         Shape base = TransformedShape.sourceOf(shape);
         Affine transform = TransformedShape.transformOf(shape);
@@ -83,7 +97,7 @@ public final class ErasedShape implements Shape {
 
     @Override
     public boolean contains(Point point) {
-        return maskAlpha(point.x, point.y) < 128 && source.contains(point);
+        return maskAlpha(point.x, point.y) < ERASED_HIT_ALPHA && source.contains(point);
     }
 
     @Override
@@ -96,11 +110,13 @@ public final class ErasedShape implements Shape {
         graphics.drawImage(raster.image(), raster.x(), raster.y());
     }
 
+    /** How erased the pixel at x, y is (0 to 255). */
     private int maskAlpha(double x, double y) {
         int px = (int)Math.floor(x - maskX), py = (int)Math.floor(y - maskY);
         return px < 0 || py < 0 || px >= mask.getWidth() || py >= mask.getHeight()
                 ? 0 : mask.getPixelReader().getArgb(px, py) >>> 24;
     }
+    /** Bounds including the line width. */
     private static Bounds paintBounds(Shape shape) {
         Bounds b = shape.getBounds();
         double x = Math.floor(b.getMinX()) - PADDING, y = Math.floor(b.getMinY()) - PADDING;

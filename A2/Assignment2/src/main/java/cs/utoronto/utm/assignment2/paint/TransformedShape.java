@@ -8,8 +8,13 @@ import javafx.scene.transform.Affine;
 import javafx.scene.transform.NonInvertibleTransformException;
 import javafx.scene.transform.Transform;
 
-/** Decorates any shape with a transform, preserving its original geometry. */
+/**
+ * Decorates any shape with a transform, preserving its original geometry.
+ * Wrapping it again just combines the transforms.
+ */
 public final class TransformedShape implements Shape {
+    /** Smallest selection box size. */
+    private static final double MIN_SELECTION_SIZE = 8;
     private final Shape source;
     private final Affine transform;
 
@@ -26,9 +31,11 @@ public final class TransformedShape implements Shape {
 
     public Shape getSource() { return source; }
     public Affine getTransform() { return new Affine(transform); }
+    /** The shape without its transform. */
     public static Shape sourceOf(Shape shape) {
         return shape instanceof TransformedShape transformed ? transformed.source : shape;
     }
+    /** The shape's transform, or an empty one if it has none. */
     public static Affine transformOf(Shape shape) {
         return shape instanceof TransformedShape transformed ? transformed.getTransform() : new Affine();
     }
@@ -36,7 +43,7 @@ public final class TransformedShape implements Shape {
     /** A small minimum box also gives horizontal/vertical lines usable handles. */
     public static Bounds selectionBounds(Shape shape) {
         Bounds b = sourceOf(shape).getBounds();
-        double w = Math.max(8, b.getWidth()), h = Math.max(8, b.getHeight());
+        double w = Math.max(MIN_SELECTION_SIZE, b.getWidth()), h = Math.max(MIN_SELECTION_SIZE, b.getHeight());
         return new BoundingBox(b.getCenterX() - w / 2, b.getCenterY() - h / 2, w, h);
     }
 

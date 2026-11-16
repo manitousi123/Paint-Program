@@ -6,8 +6,19 @@ import javafx.scene.transform.Affine;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/** A text editing session with character formatting and its own temporary history. */
+/**
+ * A text editing session with character formatting and its own temporary history.
+ * Click to make a text box (or drag to size it), or click an existing one to edit it.
+ * commit() saves it to the model, cancel() throws it away.
+ */
 public class TextTool implements DrawingTool {
+    /** Smallest a text box can be. */
+    public static final double MIN_BOX_WIDTH = 64, MIN_BOX_HEIGHT = 40;
+    /** Size of a new box when you just click. */
+    private static final double NEW_BOX_WIDTH = 220, NEW_BOX_HEIGHT = 100;
+    /** How far you have to drag before it resizes the new box. */
+    private static final double DRAG_THRESHOLD = 6;
+
     private final PaintModel model;
     private final ObjectProperty<TextShape> draft = new SimpleObjectProperty<>();
     private final ObjectProperty<TextFormat> format = new SimpleObjectProperty<>(TextFormat.defaultFormat());
@@ -18,12 +29,14 @@ public class TextTool implements DrawingTool {
     private final ReadOnlyStringWrapper selectedText = new ReadOnlyStringWrapper("");
     private final Deque<Edit> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
     private record Edit(TextShape shape, int anchor, int caret) {}
+    /** The shape being edited, null if it's a new box. */
     private Shape original;
+    /** Put back on the text when it's saved, so rotated/erased boxes stay that way. */
     private ErasedShape draftMask;
     private Affine draftTransform = new Affine();
     private Point anchor;
     private Color textColour;
-    private double areaWidth = 300, areaHeight = 300;
+    private double areaWidth = PaintPanel.INITIAL_SIZE, areaHeight = PaintPanel.INITIAL_SIZE;
 
     public TextTool(PaintModel model) {
         this.model = model;
@@ -39,6 +52,7 @@ public class TextTool implements DrawingTool {
     public ReadOnlyBooleanProperty selectedProperty() { return selected; }
     public ReadOnlyBooleanProperty editingProperty() { return editing; }
     public boolean isEditing() { return editing.get(); }
+    /** The TextShape inside a transformed/erased shape, or null if it's not text. */
     public static TextShape textSource(Shape shape) {
         Shape source = TransformedShape.sourceOf(shape);
         if (source instanceof ErasedShape erased) { source = erased.getSource(); }
@@ -65,6 +79,7 @@ public class TextTool implements DrawingTool {
         selected.set(value);
     }
 
+    /** Changes the format for new typing, or the selected text if there is some. */
     public void setFormat(TextFormat value) {
         TextFormat previous = format.get();
         format.set(value);
@@ -81,6 +96,7 @@ public class TextTool implements DrawingTool {
         draft.set(next.withFormat(value, getDrawingStyle()));
     }
 
+    /** Changes the text colour for new typing and the selected text. */
     public void setColour(Color value) {
         textColour = value;
         TextFormat current = format.get();
@@ -112,6 +128,7 @@ public class TextTool implements DrawingTool {
         }
     }
 
+    /** Types value over the selected text. */
     public void replaceSelection(String value) {
         if (draft.get() == null) { return; }
         saveEdit();
@@ -119,11 +136,6 @@ public class TextTool implements DrawingTool {
         StyledText changed = draft.get().getDocument().replace(start, end, value, getFormat(), getDrawingStyle());
         draft.set(draft.get().withDocument(changed));
         selectRange(start + value.length(), start + value.length(), false);
-    }
-
-    public void setText(String value) {
-        selectRange(0, getText().length(), false);
-        replaceSelection(value);
     }
 
     private void saveEdit() {
@@ -140,10 +152,11 @@ public class TextTool implements DrawingTool {
     public void undoEdit() { restore(undo, redo); }
     public void redoEdit() { restore(redo, undo); }
 
+    /** Moves and resizes the box but keeps it on the paper. */
     public void resizeBox(double x, double y, double width, double height) {
         if (draft.get() == null) { return; }
-        double w = Math.max(64, Math.min(areaWidth, width));
-        double h = Math.max(40, Math.min(areaHeight, height));
+        double w = Math.max(MIN_BOX_WIDTH, Math.min(areaWidth, width));
+        double h = Math.max(MIN_BOX_HEIGHT, Math.min(areaHeight, height));
         x = Math.max(0, Math.min(areaWidth - w, x));
         y = Math.max(0, Math.min(areaHeight - h, y));
         draft.set(draft.get().withBounds(x, y, w, h));
@@ -166,13 +179,13 @@ public class TextTool implements DrawingTool {
             format.set(text.getFormat());
             draft.set(text);
             var bounds = text.getBounds();
-            resizeBox(bounds.getMinX(), bounds.getMinY(), Math.max(64, bounds.getWidth()), Math.max(40, bounds.getHeight()));
+            resizeBox(bounds.getMinX(), bounds.getMinY(), bounds.getWidth(), bounds.getHeight());
         } else {
             original = null;
             draftMask = null;
             draftTransform = new Affine();
-            draft.set(new TextShape(point, "", 220, 100, format.get(), getDrawingStyle()));
-            resizeBox(point.x, point.y, 220, 100);
+            draft.set(new TextShape(point, "", NEW_BOX_WIDTH, NEW_BOX_HEIGHT, format.get(), getDrawingStyle()));
+            resizeBox(point.x, point.y, NEW_BOX_WIDTH, NEW_BOX_HEIGHT);
         }
         undo.clear(); redo.clear();
         selectRange(getText().length(), getText().length());
@@ -181,7 +194,7 @@ public class TextTool implements DrawingTool {
     @Override
     public void mouseDragged(Point point) {
         if (draft.get() == null || anchor == null || original != null || editing.get()) { return; }
-        if (Math.abs(point.x - anchor.x) > 6 || Math.abs(point.y - anchor.y) > 6) {
+        if (Math.abs(point.x - anchor.x) > DRAG_THRESHOLD || Math.abs(point.y - anchor.y) > DRAG_THRESHOLD) {
             resizeBox(Math.min(anchor.x, point.x), Math.min(anchor.y, point.y),
                     Math.abs(point.x - anchor.x), Math.abs(point.y - anchor.y));
         }
@@ -194,6 +207,7 @@ public class TextTool implements DrawingTool {
     @Override
     public boolean hidesShape(Shape shape) { return draft.get() != null && shape == original; }
 
+    /** Saves the text box to the model. A blank box gets removed. */
     public void commit() {
         TextShape completed = draft.get();
         Shape previous = original;

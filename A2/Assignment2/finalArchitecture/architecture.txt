@@ -1,24 +1,278 @@
 # Architecture
 
+All our classes are in cs.utoronto.utm.assignment2.paint. Paint.main starts the program.
+How to run it and use it is in ../README.md.
+
+Overview:
+	The model is just a list of shapes, the canvas redraws the whole list every time something
+	changes. Every change to the list is a Command so everything can be undone. We don't edit
+	saved shapes, moving/resizing/erasing makes a new shape and swaps it in. Each drawing mode
+	is its own DrawingTool, and both the mouse and keyboard call the same tool methods.
+	Everything is stored un-zoomed, zoom only matters when drawing to the screen.
+
 # MVC
 # ModelClasses
-	(list your classes here, no description)
+	PaintModel
+	Shape, BoxShape, Rectangle, Oval, Square, Triangle, Circle, Line, Arrow, Squiggle,
+	TextShape, RasterShape, TransformedShape, ErasedShape
+	Point, DrawingStyle, TextFormat, TextRun, StyledText
+	Command, AddShapeCommand, RemoveShapeCommand, ReplaceShapeCommand, CompoundCommand
 # ViewClasses
-	(list your classes here, no description)
+	View, PaintPanel, CanvasViewport, SelectionOverlay, TextBoxEditor, RichTextEditor,
+	ShapeChooserPanel, DrawingSettingsPanel, TextSettingsPanel, ZoomControlsPanel,
+	KeyboardControlsPanel, ToolIcons, ResizeHandle, paint.css
 # ControllerClasses
-	(list your classes here, no description)
+	DrawingTool, BoxShapeTool, CircleTool, LineTool, ArrowTool, SquiggleTool, SelectTool,
+	EraserTool, FillTool, DropperTool, ZoomTool, TextTool
+	KeyboardDrawingController
+	View (menu commands), PaintPanel (mouse input), SelectionOverlay (dragging handles)
 
 # (other logical  ways of collecting your classes)
-	
+	Shapes made from 2 corners: BoxShape, Rectangle, Oval, Square, Triangle
+	Other shapes: Circle, Line, Arrow, Squiggle, RasterShape (from fill), TextShape
+	Wrappers around other shapes: TransformedShape, ErasedShape
+	Text feature: TextTool, TextShape, StyledText, TextRun, TextFormat, RichTextEditor,
+	              TextBoxEditor, TextSettingsPanel
+	Accessibility: KeyboardDrawingController, KeyboardControlsPanel, ZoomControlsPanel,
+	               dark mode (View + paint.css)
+
 # Design Patterns Used (collections of classes into DP)
 --------------------------------------------------------------------------------
-	(For each design pattern, pull from  and modify designPatternTemplate.txt)
+Name: DrawingModes
+Pattern Name: Strategy
+Reference: https://www.oodesign.com/strategy-pattern.html
 
+Purpose:
+	Each drawing mode handles press/drag/release differently. Instead of a big if/else in
+	PaintPanel, each mode is its own DrawingTool class. To add a mode we just add a class and
+	don't have to change PaintPanel.
+
+UML:
+	PaintPanel ------------> <<interface>> DrawingTool
+	  setTool()                 mousePressed, mouseDragged, mouseReleased,
+	                            drawPreview, cancel ...
+	                                   ^
+	         +-----------+----------+--+--------+-----------+-----------+
+	   BoxShapeTool  CircleTool  LineTool  SquiggleTool  SelectTool  EraserTool ...
+	                                ^
+	                            ArrowTool
+
+Classes:
+	DrawingTool: Strategy
+	BoxShapeTool, CircleTool, LineTool, ArrowTool, SquiggleTool, SelectTool, EraserTool,
+	FillTool, DropperTool, ZoomTool, TextTool: ConcreteStrategy
+	PaintPanel: Context
+	ShapeChooserPanel: picks which strategy to use
+
+Usage:
+	If you want to change how a mode works or add a new one, this is where you go.
+	The tool gets points that are already un-zoomed. It keeps its own preview shape and
+	only adds to the model when the mouse is released. See "New Drawing Mode" below.
+--------------------------------------------------------------------------------
+Name: UndoRedo
+Pattern Name: Command (CompoundCommand is also a Composite)
+Reference: https://www.oodesign.com/command-pattern.html
+
+Purpose:
+	We needed undo/redo for everything (drawing, paste, cut, move, resize, rotate, erase, text,
+	fill). Every change is a command with execute() and undo(). PaintModel keeps an undo stack
+	and a redo stack, and it doesn't need to know what each command actually does.
+	One eraser stroke can change a few shapes at once, so CompoundCommand groups them into
+	one undo.
+
+UML:
+	PaintModel ---- undoStack, redoStack ----> <<interface>> Command
+	  run(), undo(), redo()                       execute(), undo()
+	                                                    ^
+	              +------------------+------------------+-----------------+
+	       AddShapeCommand  RemoveShapeCommand  ReplaceShapeCommand  CompoundCommand
+
+Classes:
+	Command: Command
+	AddShapeCommand, RemoveShapeCommand, ReplaceShapeCommand, CompoundCommand: ConcreteCommand
+	PaintModel: Invoker (its list of shapes is the Receiver)
+
+Usage:
+	For a new undoable action, add a method to PaintModel that makes a command and calls run().
+	Don't change the shapes list directly or it won't be undoable. undo() has to exactly reverse
+	execute() since redo just calls execute() again. Clear is not undoable on purpose.
+--------------------------------------------------------------------------------
+Name: ModelUpdates
+Pattern Name: Observer
+Reference: https://www.oodesign.com/observer-pattern.html
+
+Purpose:
+	When the model changes the canvas has to redraw, the selection box has to move and the
+	edit menu has to grey things out. PaintModel extends Observable so it doesn't need to know
+	about any of these. Smaller things like the current style and zoom use JavaFX properties
+	which works the same way.
+
+UML:
+	Observable <|-- PaintModel <>-------* Observer
+	                                         ^
+	                    +--------------------+------------------+
+	               PaintPanel          SelectionOverlay        View
+
+Classes:
+	PaintModel: Subject
+	PaintPanel, SelectionOverlay, View, TextTool: Observer
+
+Usage:
+	If you add something that needs to update when the drawing changes, call
+	model.addObserver(this) and update it in update().
+--------------------------------------------------------------------------------
+Name: ShapeEditing
+Pattern Name: Decorator
+Reference: https://www.oodesign.com/decorator-pattern.html
+
+Purpose:
+	We wanted to be able to move/resize/rotate and erase any shape. Instead of adding that to
+	every shape class, TransformedShape and ErasedShape wrap another shape and are shapes
+	themselves. New shapes get this for free.
+
+UML:
+	<<interface>> Shape <-------------------------------------+ (wraps a shape)
+	        ^                                                  |
+	   +----+--------------+----------------------+-----------+
+	 Rectangle, Circle,   TransformedShape       ErasedShape
+	 TextShape ...        (adds a transform)     (adds an erase mask)
+
+Classes:
+	Shape: Component
+	Rectangle, Oval, Square, Triangle, Circle, Line, Arrow, Squiggle, TextShape,
+	RasterShape: ConcreteComponent
+	TransformedShape, ErasedShape: Decorator
+
+Usage:
+	Use TransformedShape.sourceOf/transformOf and TextTool.textSource to get the shape inside.
+	Wrapping again doesn't nest, it just combines the transform or adds to the mask.
+--------------------------------------------------------------------------------
+Name: TwoCornerShapes
+Pattern Name: Template Method / Factory Method
+Reference: https://www.oodesign.com/template-method-pattern.html
+
+Purpose:
+	Rectangle, Oval, Square and Triangle are all drawn by dragging between 2 corners, and their
+	tools were basically the same code 4 times. BoxShape has the shared code, draw() sets the
+	style and then calls fill() or stroke() which the subclass writes. One BoxShapeTool works
+	for all of them, you give it the constructor (like Oval::new).
+
+UML:
+	BoxShapeTool ----uses Oval::new etc----> <<abstract>> BoxShape
+	                                           draw(), copy(), getBounds()
+	                                           fill(), stroke(), create()
+	                                                 ^
+	                          +-----------+----------+---------+
+	                      Rectangle      Oval      Square    Triangle
+
+Classes:
+	BoxShape: AbstractClass
+	Rectangle, Oval, Square, Triangle: ConcreteClass
+	BoxShapeTool: uses BoxShape.Factory to make the shapes
+
+Usage:
+	A new 2 corner shape only needs a small BoxShape subclass and one line in
+	ShapeChooserPanel: new BoxShapeTool(model, MyShape::new).
 --------------------------------------------------------------------------------
 # High Level Architecture Discussion
+--------------------------------------------------------------------------------
+New Drawing Mode:
+Description:
+	A drawing mode lets the user draw a shape on the screen. The mode is a button in the
+	ribbon (ShapeChooserPanel). Clicking it calls View.setTool, which puts that mode's
+	DrawingTool into PaintPanel.
 
-	(Put all of the above together in a collection of stories which tell the
-	developer how to modify, extend, or understand your code)
+	After that all mouse events on the canvas get un-zoomed by PaintPanel and passed to the
+	tool. The keyboard controller calls the same methods. The tool keeps a preview shape that
+	PaintPanel draws on top. When the mouse is released the tool calls PaintModel.addShape,
+	which runs an AddShapeCommand, and the model tells PaintPanel to redraw. The new shape can
+	be selected, moved, rotated and erased without any extra code.
 
-	(For each story, pull from and modify the highLevelTemplate.txt)
+Implementation:
+	To add a new drawing mode named X:
 
+	icon: add a case "X" to ToolIcons.paint that draws a 28x28 icon.
+
+	DrawingTool (XTool):
+		mousePressed makes a preview, mouseDragged updates it, mouseReleased adds it to
+		the model. drawPreview and cancel deal with the preview. You only need the methods
+		you use since they all have defaults. If X is made from 2 corners you don't need a
+		tool, just use new BoxShapeTool(model, X::new).
+
+	Shape (X):
+		implement draw (call style.applyTo(graphics) first), getBounds and copy. Override
+		contains if clicking anywhere in the box is too much. Save the DrawingStyle when it's
+		made. 2 corner shapes extend BoxShape and write fill, stroke and create instead.
+
+	Then add "X" and its tool to the names/strategies arrays in ShapeChooserPanel.
+
+Example:
+	Oval: Oval.java, the "Oval" line in ShapeChooserPanel, and case "Oval" in ToolIcons.
+	Arrow: Arrow.java extends Line and adds the head, ArrowTool.java extends LineTool and
+	overrides createLine.
+--------------------------------------------------------------------------------
+FeatureName: Undo/Redo/Clear
+
+Description:
+	Every change is a Command run through PaintModel.run, which puts it on the undo stack and
+	clears the redo stack. Undo pops it and calls undo(), redo does the opposite. Commands
+	remember where the shape was in the list so it goes back in the same layer. Clear empties
+	everything and can't be undone. The undo/redo buttons and edit menu grey out when there
+	is nothing to do. When editing a text box, undo/redo work on the typing instead.
+
+Reference:
+	US4.005
+--------------------------------------------------------------------------------
+FeatureName: Select, Move, Resize, Rotate, Cut/Copy/Paste
+
+Description:
+	SelectTool picks the top shape under the mouse and dragging moves it. SelectionOverlay
+	draws the box, 8 handles and a rotate knob. Dragging those wraps the shape in a
+	TransformedShape which is only a preview until you let go, then it replaces the original
+	so it's one undo. Delete/Backspace removes the selected shape.
+	Copy saves a copy of the selected shape, cut also removes it. Paste adds a copy moved a
+	bit each time so they don't stack on top of each other.
+
+Reference:
+	US4.005
+--------------------------------------------------------------------------------
+FeatureName: Eraser and Fill
+
+Description:
+	The eraser actually removes pixels instead of painting white. When you let go, each shape
+	the stroke touched gets wrapped in an ErasedShape with a mask of what was erased (or
+	removed if it's all gone). All the changes are one CompoundCommand.
+	Fill takes a picture of the drawing, does a flood fill from where you clicked and adds the
+	result as a RasterShape, so it can be undone like anything else.
+--------------------------------------------------------------------------------
+FeatureName: Text feature
+
+Description:
+	Users can add text boxes with different fonts, sizes, colours, underline and strikethrough
+	in the same box, plus alignment and a background colour. StyledText is a list of TextRuns
+	(text + its format). TextTool handles the editing, it has the draft text box, the
+	selection and its own undo history. RichTextEditor, TextBoxEditor and TextSettingsPanel
+	just listen to TextTool. When you're done the text box is saved to the model as one command.
+
+Reference:
+	(text user stories in scrum/productBacklog.txt)
+--------------------------------------------------------------------------------
+FeatureName: Zooming in and out
+
+Description:
+	Users can zoom from 25% to 400%. The model and tools don't know about zoom. PaintPanel
+	scales when drawing and divides the mouse position by the zoom, so zooming never changes
+	the drawing. The overlays scale by the same amount. CanvasViewport makes the paper fill the
+	window and scrolls when zoomed in.
+
+Reference:
+	US4.007
+--------------------------------------------------------------------------------
+FeatureName: Keyboard controls
+
+Description:
+	Users can paint using only their keyboard if they can't use a mouse. When keyboard drawing
+	is on, the arrow keys move a cursor (shift moves 10) and Enter/Space start and finish a
+	shape. These call the same PaintPanel methods as the mouse so every tool works with the
+	keyboard. The canvas scrolls to follow the cursor and the status bar shows where it is.
+--------------------------------------------------------------------------------

@@ -30,13 +30,20 @@ import javafx.scene.input.MouseEvent;
 import java.util.Observable;
 import java.util.Observer;
 
+/**
+ * Sets up the window (menus, ribbon, canvas, status bar) and handles the menu commands.
+ * When a text box is being edited the edit commands go to the text instead of the drawing.
+ */
 public class View implements EventHandler<ActionEvent>, Observer {
+    private static final double WINDOW_WIDTH = 1440, WINDOW_HEIGHT = 820;
+    private static final double RIBBON_HEIGHT = 116, RIBBON_MAX_HEIGHT = 132;
+    private static final String NO_CURSOR = "Cursor: —, — px";
 
-    private PaintModel paintModel;
+    private final PaintModel paintModel;
     private final TextTool textTool;
-    private PaintPanel paintPanel;
+    private final PaintPanel paintPanel;
     private final TextBoxEditor textEditor;
-    private ShapeChooserPanel shapeChooserPanel;
+    private final ShapeChooserPanel shapeChooserPanel;
 
     // Edit menu items that are greyed out when they would do nothing.
     private MenuItem cutItem;
@@ -45,7 +52,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
     private MenuItem clearItem;
     private Button undoButton;
     private Button redoButton;
-    private final Label cursorPosition = new Label("Cursor: —, — px");
+    private final Label cursorPosition = new Label(NO_CURSOR);
 
     public View(PaintModel model, Stage stage) {
         this.paintModel = model;
@@ -63,55 +70,55 @@ public class View implements EventHandler<ActionEvent>, Observer {
         this.textEditor.getTextArea().selectedTextProperty().addListener(observable -> updateEditMenu());
         this.shapeChooserPanel = new ShapeChooserPanel(this);
 
-            BorderPane root = new BorderPane();
-            root.getStyleClass().add("paint-root");
-            HBox ribbon = new HBox(this.shapeChooserPanel,
-                    new DrawingSettingsPanel(this.paintModel, this.textTool));
-            ToggleButton darkMode = new ToggleButton("Dark mode");
-            darkMode.setId("darkModeToggle");
-            darkMode.setAccessibleText("Dark mode");
-            darkMode.setOnAction(event -> {
-                root.getStyleClass().remove("dark-mode");
-                if (darkMode.isSelected()) { root.getStyleClass().add("dark-mode"); }
-                ToolIcons.refreshTheme(root, darkMode.isSelected());
-            });
-            VBox appearance = new VBox(darkMode);
-            appearance.setAlignment(Pos.CENTER);
-            appearance.setPadding(new Insets(8));
-            ribbon.getChildren().add(appearance);
-            ribbon.getStyleClass().add("paint-ribbon");
-            ScrollPane ribbonScroller = new ScrollPane(ribbon);
-            ribbonScroller.getStyleClass().add("ribbon-scroll");
-            ribbonScroller.setFitToHeight(true);
-            ribbonScroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-            ribbonScroller.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-            ribbonScroller.setPrefHeight(116);
-            ribbonScroller.setMinHeight(116);
-            ribbonScroller.setMaxHeight(132);
-            FlowPane viewControls = new FlowPane(18, 5,
-                    new KeyboardControlsPanel(this.paintPanel.getKeyboardController()));
-            viewControls.getStyleClass().add("view-controls");
-            root.setTop(new VBox(createQuickAccessBar(), ribbonScroller, viewControls,
-                    new TextSettingsPanel(this.textTool, this.textEditor)));
-            root.setCenter(new CanvasViewport(this.paintPanel, this.textEditor));
-            root.setBottom(createStatusBar());
+        BorderPane root = new BorderPane();
+        root.getStyleClass().add("paint-root");
+        HBox ribbon = new HBox(this.shapeChooserPanel,
+                new DrawingSettingsPanel(this.paintModel, this.textTool));
+        ToggleButton darkMode = new ToggleButton("Dark mode");
+        darkMode.setId("darkModeToggle");
+        darkMode.setAccessibleText("Dark mode");
+        darkMode.setOnAction(event -> {
+            root.getStyleClass().remove("dark-mode");
+            if (darkMode.isSelected()) { root.getStyleClass().add("dark-mode"); }
+            ToolIcons.refreshTheme(root, darkMode.isSelected());
+        });
+        VBox appearance = new VBox(darkMode);
+        appearance.setAlignment(Pos.CENTER);
+        appearance.setPadding(new Insets(8));
+        ribbon.getChildren().add(appearance);
+        ribbon.getStyleClass().add("paint-ribbon");
+        ScrollPane ribbonScroller = new ScrollPane(ribbon);
+        ribbonScroller.getStyleClass().add("ribbon-scroll");
+        ribbonScroller.setFitToHeight(true);
+        ribbonScroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        ribbonScroller.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        ribbonScroller.setPrefHeight(RIBBON_HEIGHT);
+        ribbonScroller.setMinHeight(RIBBON_HEIGHT);
+        ribbonScroller.setMaxHeight(RIBBON_MAX_HEIGHT);
+        FlowPane viewControls = new FlowPane(18, 5,
+                new KeyboardControlsPanel(this.paintPanel.getKeyboardController()));
+        viewControls.getStyleClass().add("view-controls");
+        root.setTop(new VBox(createQuickAccessBar(), ribbonScroller, viewControls,
+                new TextSettingsPanel(this.textTool, this.textEditor)));
+        root.setCenter(new CanvasViewport(this.paintPanel, this.textEditor));
+        root.setBottom(createStatusBar());
 
-            this.paintModel.addObserver(this);
-            updateEditMenu();
+        this.paintModel.addObserver(this);
+        updateEditMenu();
 
-            stage.setWidth(1440);
-            stage.setHeight(820);
-            Scene scene = new Scene(root);
-            scene.addEventFilter(MouseEvent.MOUSE_MOVED, this::updateCursorPosition);
-            scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, this::updateCursorPosition);
-            scene.addEventFilter(MouseEvent.MOUSE_PRESSED, this::updateCursorPosition);
-            scene.setOnMouseExited(event -> cursorPosition.setText("Cursor: —, — px"));
-            var stylesheet = View.class.getResource("paint.css");
-            if (stylesheet != null) { scene.getStylesheets().add(stylesheet.toExternalForm()); }
-            stage.setScene(scene);
-            stage.setTitle("Paint");
-            stage.show();
-        }
+        stage.setWidth(WINDOW_WIDTH);
+        stage.setHeight(WINDOW_HEIGHT);
+        Scene scene = new Scene(root);
+        scene.addEventFilter(MouseEvent.MOUSE_MOVED, this::updateCursorPosition);
+        scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, this::updateCursorPosition);
+        scene.addEventFilter(MouseEvent.MOUSE_PRESSED, this::updateCursorPosition);
+        scene.setOnMouseExited(event -> cursorPosition.setText(NO_CURSOR));
+        var stylesheet = View.class.getResource("paint.css");
+        if (stylesheet != null) { scene.getStylesheets().add(stylesheet.toExternalForm()); }
+        stage.setScene(scene);
+        stage.setTitle("Paint");
+        stage.show();
+    }
 
     public TextTool getTextTool() {
         return textTool;
@@ -147,6 +154,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
         return bar;
     }
 
+    /** Shows where the mouse is on the paper in the status bar. */
     private void updateCursorPosition(MouseEvent event) {
         Node target = event.getTarget() instanceof Node node ? node : null;
         while (target != null && target != paintPanel.getParent()) { target = target.getParent(); }
@@ -154,7 +162,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
         if (target != null && paintPanel.contains(point)) {
             showCursorPosition(point.getX() / paintPanel.getZoom(), point.getY() / paintPanel.getZoom());
         } else {
-            cursorPosition.setText("Cursor: —, — px");
+            cursorPosition.setText(NO_CURSOR);
         }
     }
 
@@ -181,10 +189,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
         return header;
     }
 
-    // ugly way to do this?
-    /**
-     * Passes the selected drawing strategy to the drawing surface.
-     */
+    /** Passes the selected drawing strategy to the drawing surface. Saves any text being edited first. */
     public void setTool(DrawingTool tool) {
         this.textTool.commit();
         this.textTool.setSelected(tool == this.textTool);
@@ -203,14 +208,6 @@ public class View implements EventHandler<ActionEvent>, Observer {
         menu = new Menu("File");
 
         menuItem = new MenuItem("New");
-        menuItem.setOnAction(this);
-        menu.getItems().add(menuItem);
-
-        menuItem = new MenuItem("Open");
-        menuItem.setOnAction(this);
-        menu.getItems().add(menuItem);
-
-        menuItem = new MenuItem("Save");
         menuItem.setOnAction(this);
         menu.getItems().add(menuItem);
 
@@ -273,6 +270,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
         executeCommand(((MenuItem)event.getSource()).getText());
     }
 
+    /** Runs a menu/toolbar command using its name, e.g. "Undo". */
     public void executeCommand(String command) {
         if (textTool.isEditing()) {
             switch (command) {
@@ -284,7 +282,8 @@ public class View implements EventHandler<ActionEvent>, Observer {
                 default -> textTool.commit();
             }
         }
-        if (command.equals("Undo") || command.equals("Redo") || command.equals("Clear")) {
+        // stop whatever is being drawn first
+        if (command.equals("Undo") || command.equals("Redo") || command.equals("Clear") || command.equals("New")) {
             paintPanel.getKeyboardController().cancelStroke();
             paintPanel.cancelDrawing();
         }
@@ -298,6 +297,7 @@ public class View implements EventHandler<ActionEvent>, Observer {
             case "Redo":
                 paintModel.redo();
                 break;
+            case "New":
             case "Clear":
                 paintModel.clear();
                 break;

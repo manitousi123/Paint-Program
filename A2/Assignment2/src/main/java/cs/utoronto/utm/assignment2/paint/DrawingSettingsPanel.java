@@ -9,6 +9,7 @@ import java.util.List;
 
 /** Shape style controls and the shared top colour palette. */
 public class DrawingSettingsPanel extends HBox {
+    private static final int PALETTE_COLUMNS = 12;
     private final PaintModel model;
     private final TextTool textTool;
     private final ColorPicker colour = new ColorPicker();
@@ -16,9 +17,8 @@ public class DrawingSettingsPanel extends HBox {
     private final ComboBox<Integer> width = new ComboBox<>();
     private final Region current = new Region();
     private final List<Button> swatches = new ArrayList<>();
+    /** Stops the listeners from firing while refresh() updates the controls. */
     private boolean updating;
-
-    public DrawingSettingsPanel(PaintModel model) { this(model, null); }
 
     public DrawingSettingsPanel(PaintModel model, TextTool textTool) {
         this.model = model;
@@ -27,7 +27,7 @@ public class DrawingSettingsPanel extends HBox {
         fill.getItems().addAll("Filled", "Outline");
         fill.setId("fillStylePicker"); fill.setAccessibleText("Shape fill style");
         fill.setPrefWidth(96);
-        width.getItems().addAll(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+        for (int w = 1; w <= DrawingStyle.MAX_LINE_WIDTH; w++) { width.getItems().add(w); }
         width.setId("lineWidthPicker"); width.setAccessibleText("Line thickness and eraser size");
         width.setPrefWidth(70);
         GridPane style = new GridPane(); style.setHgap(6); style.setVgap(5);
@@ -52,7 +52,7 @@ public class DrawingSettingsPanel extends HBox {
             swatch.setAccessibleText(names[i]); swatch.setTooltip(new Tooltip(names[i]));
             swatch.setUserData(value);
             swatch.setOnAction(event -> chooseColour(value));
-            swatches.add(swatch); palette.add(swatch, i % 12, i / 12);
+            swatches.add(swatch); palette.add(swatch, i % PALETTE_COLUMNS, i / PALETTE_COLUMNS);
         }
         current.setMinSize(32, 32); current.setPrefSize(32, 32); current.setMaxSize(32, 32);
         current.setAccessibleText("Current drawing colour");
@@ -92,8 +92,7 @@ public class DrawingSettingsPanel extends HBox {
     }
 
     private void chooseColour(Color value) {
-        DrawingStyle old = model.getCurrentStyle();
-        model.setCurrentStyle(new DrawingStyle(value, old.isFilled(), old.getLineWidth()));
+        model.setCurrentStyle(model.getCurrentStyle().withColor(value));
         if (textTool != null && textTool.selectedProperty().get()) { textTool.setColour(value); }
     }
 

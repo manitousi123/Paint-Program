@@ -40,8 +40,7 @@ public class Line implements Shape {
 
     @Override
     public void draw(GraphicsContext graphics) {
-        graphics.setStroke(style.getColor());
-        graphics.setLineWidth(style.getLineWidth());
+        style.applyTo(graphics);
         graphics.strokeLine(start.x, start.y, end.x, end.y);
     }
 }
