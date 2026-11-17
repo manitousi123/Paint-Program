@@ -1,8 +1,8 @@
-# Move User Stories from the ProductBacklog 
-# to the appropriate sprintBacklogN.txt after the 
+# Move User Stories from the ProductBacklog
+# to the appropriate sprintBacklogN.txt after the
 # Sprint Planning Meeting.
 
-# Sprint 4 Nov 6-Nov 12, 2026
+# Sprint 4 - original deadline: Nov 15,2026
 # Sprint 4 Backlog UserStories go below
 
 --------------------------------------------------------------------------
@@ -11,128 +11,125 @@ NAME     : Straight line tool
 PRIORITY : 1
 ESTIMATE : 1 hour    ACTUAL : 2 hours
 AS A     : user
-I WANT   : To press, drag and release on the canvas to draw a straight
-           line between the two points, using the current colour and
-           line width. The line previews while I drag. (Replaces the old
-           "straight line" mode that did nothing.)
-SO THAT  : I can draw clean straight lines instead of freehand ones.
+I WANT   : To press, drag and release to draw a straight line using the
+           current colour and line width, with a preview while dragging.
+SO THAT  : I can draw straight lines instead of drawing them freehand.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.002 : ibrah825 : Complete
 NAME     : Arrow tool
 PRIORITY : 1
 ESTIMATE : 1 hour    ACTUAL : 2 hours
 AS A     : user
-I WANT   : To draw an arrow the same way as a straight line, with an
-           arrowhead at the end where I release the mouse. The arrow can be
-           selected by clicking its shaft or either side of the arrowhead.
-SO THAT  : I can point at and label parts of my drawing.
+I WANT   : To press, drag and release to draw a line with an arrowhead
+           at the release point, using the current colour and line width.
+SO THAT  : I can point to parts of my drawing.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.003 : ibrah825 : Complete
 NAME     : Text tool
 PRIORITY : 1
 ESTIMATE : 1 hour    ACTUAL : 2 hours
 AS A     : user
-I WANT   : To type some text and pick a font size in a text settings
-           panel, then click on the canvas to place that text in the
-           current colour.
+I WANT   : To place text on the canvas and choose its font size.
 SO THAT  : I can add labels and notes to my drawing.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.004 : ibrah825 : Complete
-NAME     : Keyboard control tools
+NAME     : Keyboard drawing controls
 PRIORITY : 1
 ESTIMATE : 1 hour    ACTUAL : 2 hours
 AS A     : user who cannot use a mouse
-I WANT   : To turn on "Keyboard drawing", move a cursor on the canvas with
-           the arrow keys (shift moves 10), press Enter or Space to start
-           and finish a shape, and press Escape to cancel. Keyboard input
-           goes through the same tools as the mouse.
-SO THAT  : I can draw with any tool using only the keyboard.
+I WANT   : To enable keyboard drawing, move with the arrow keys,
+           start and finish with Enter or Space, and cancel with Escape.
+           Holding Shift moves the cursor by ten pixels.
+SO THAT  : I can use the drawing tools without a mouse.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.005 : panahman : Complete
-NAME     : Undo/redo/cut/copy/paste/select/drag
+NAME     : Undo/redo and selection/clipboard tools
 PRIORITY : 1
 ESTIMATE : 1 hour    ACTUAL : 2 hours
 AS A     : user
-I WANT   : To undo my last actions and redo them after undoing, and to
-           select, drag, cut, copy, and paste shapes and lines. Adding a
-           new shape after an undo clears the redo option.
-SO THAT  : I can fix mistakes quickly, rearrange my drawing, and duplicate
-           elements without redrawing them.
+I WANT   : To undo and redo drawing actions, select and move objects,
+           cut, copy and paste them, and clear the canvas.
+SO THAT  : I can correct mistakes and rearrange or duplicate my drawings.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.007 : ibrah825 : Complete
 NAME     : Zoom controls
 PRIORITY : 1
-ESTIMATE : Not recorded    ACTUAL : Not recorded
+ESTIMATE : N/A    ACTUAL : N/A
 AS A     : user
 I WANT   : To choose a canvas zoom from 25% to 400%, zoom in or out,
-           and reset to 100%. Enlarged drawings can be scrolled without
-           changing their saved coordinates or drawing settings.
-SO THAT  : I can see details more clearly and draw accurately while zoomed.
+           and return to 100%. Enlarged drawings can be scrolled without
+           changing their saved coordinates.
+SO THAT  : I can see details more clearly while drawing.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.008 : ibrah825 : Complete
 NAME     : Paint interface update
 PRIORITY : 1
-ESTIMATE : Not recorded    ACTUAL : Not recorded
+ESTIMATE : N/A    ACTUAL : N/A
 AS A     : user
-I WANT   : A ribbon-style toolbar with icons for every tool, plus new tools:
-           a fill bucket that fills an area with the current colour, a
-           colour selector (dropper) that picks up a colour from the
-           drawing, an eraser whose size follows the Width setting, and a
-           zoom tool (click to zoom in, right click to zoom out). Zoom
-           controls sit in the bottom right, and there is a dark mode
-           toggle on the ribbon.
-SO THAT  : The program is easier to use and looks like a real paint app.
+I WANT   : A top toolbar with grouped tools, a separate Free draw section,
+           scrollable shapes, colour presets and a custom colour menu.
+           It should include fill bucket, colour selector, eraser and
+           zoom tools, a dark mode toggle, bottom-right zoom controls,
+           and bottom-left cursor coordinates and canvas dimensions.
+SO THAT  : I can find and use the drawing controls more easily.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.009 : ibrah825 : Complete
 NAME     : Improved text editing
 PRIORITY : 1
-ESTIMATE : Not recorded    ACTUAL : Not recorded
+ESTIMATE : N/A    ACTUAL : N/A
 AS A     : user
-I WANT   : To click (or drag to size) a text box, type into it with a
-           caret and selection highlight, and click an existing box to edit
-           it again. The formatting bar (font, size, bold, italic,
-           underline, colour, background) applies to selected text, or to
-           new typing if nothing is selected. Ctrl/Cmd+Enter finishes and
-           Escape cancels.
-SO THAT  : I can write and format text the way I would in a word processor.
+I WANT   : To click or drag to place a text box, type directly into it,
+           resize it and reopen it for editing. The text toolbar should
+           apply character settings to selected text or new typing,
+           with controls for alignment and the box background.
+SO THAT  : I can edit and format text directly on the canvas.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.010 : ibrah825 : Complete
-NAME     : Resize and rotate selected shapes
+NAME     : Resize and rotate shapes
 PRIORITY : 1
-ESTIMATE : Not recorded    ACTUAL : Not recorded
+ESTIMATE : N/A    ACTUAL : N/A
 AS A     : user
-I WANT   : To see a selection frame around the selected shape, drag the
-           square handles to resize it (shift keeps the proportions on
-           corners), and drag the round knob to rotate it (shift snaps to
-           15 degrees). Resizing and rotating can be undone.
-SO THAT  : I can adjust shapes after drawing them instead of redrawing them.
+I WANT   : To resize shapes by dragging their selection handles and
+           rotate them using a rotation handle. Holding Shift should
+           preserve proportions during corner resizing and snap rotation
+           to fifteen-degree steps. These changes should be undoable.
+SO THAT  : I can adjust shapes after placing them.
 --------------------------------------------------------------------------
 TYPE     : BUG BUG4.011 : ibrah825 : Complete
 NAME     : Erasing objects
 PRIORITY : 1
-ESTIMATE : Not recorded    ACTUAL : Not recorded
-ISSUE    : The eraser painted white over the canvas instead of erasing the
-           shapes themselves, so when an erased shape was moved the "erased"
-           part stayed behind and the shape reappeared whole. Erasing now
-           attaches a transparency mask to each shape it touches
-           (ErasedShape), so the holes move with the shape, and one eraser
-           stroke is undone in a single step (CompoundCommand).
+ESTIMATE : N/A    ACTUAL : N/A
+ISSUE    : Erasing painted white over objects, so moving an object
+           restored the erased parts. Erased areas should stay erased
+           when objects are moved, copied, resized or rotated.
+           One eraser stroke should be undone in one step.
 --------------------------------------------------------------------------
 TYPE     : BUG BUG4.012 : ibrah825 : Complete
 NAME     : Keyboard drawing fixes
 PRIORITY : 1
-ESTIMATE : Not recorded    ACTUAL : Not recorded
-ISSUE    : Holding Enter or Space on another control (for example a button)
-           and then moving focus to the canvas could start or finish a
-           shape by accident, and switching windows mid-stroke left a shape
-           half drawn. The controller now tracks Enter/Space presses made
-           elsewhere and ignores them until they are released, only reacts
-           while the canvas has focus, and cancels the stroke when the
-           window loses focus.
+ESTIMATE : N/A    ACTUAL : N/A
+ISSUE    : Holding Enter or Space on another control could accidentally
+           trigger drawing after focus moved to the canvas. Switching
+           windows could also leave an unfinished drawing active.
+           Keyboard gestures should recover correctly after cancellation,
+           tool changes and focus changes.
 --------------------------------------------------------------------------
-TYPE     : BUG US4.013 : panahman : Complete
-NAME     : Adding java docs
+TYPE     : BUG BUG4.013 : panahman : Complete
+NAME     : Code cleanup and documentation
 PRIORITY : 1
-ESTIMATE : 1 hour    ACTUAL : 1 hours
-ISSUE    : updating our code to match the rubrics needs.
+ESTIMATE : 1 hour    ACTUAL : 1 hour
+ISSUE    : Repeated shape, tool and resize-handle code needs to be shared,
+           and the code needs clearer documentation. Update the classes
+           and architecture discussion to explain how the program works.
+--------------------------------------------------------------------------
+TYPE     : BUG BUG4.014 : ibrah825 : InProgress
+NAME     : Text, selection and canvas fixes
+PRIORITY : 1
+ESTIMATE : N/A    ACTUAL : N/A
+ISSUE    : Text is affected by the shared shape settings, and free drawing
+           is automatically selected after placement. Lines and arrows
+           need endpoint handles instead of box resize controls.
+           The canvas grows right and down, leaving the original drawing
+           area off-centre. It should expand equally on all sides, with
+           the keyboard cursor starting in the visible centre.
 --------------------------------------------------------------------------
