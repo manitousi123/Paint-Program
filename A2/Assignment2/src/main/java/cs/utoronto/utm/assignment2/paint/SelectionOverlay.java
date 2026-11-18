@@ -194,50 +194,21 @@ public class SelectionOverlay extends Pane implements Observer {
 
     private EditableLine lineSource(Shape shape) {
         Shape source = TransformedShape.sourceOf(shape);
-        if (source instanceof ErasedShape erased) { source = erased.getSource(); }
         return source instanceof EditableLine line ? line : null;
     }
 
+    /** Moves the chosen endpoint while keeping the other endpoint fixed. */
     private Shape editEndpoint(Point2D point, int endpoint) {
         EditableLine line = lineSource(original);
         if (line == null) { return original; }
-        Shape source = TransformedShape.sourceOf(original);
         Affine transform = TransformedShape.transformOf(original);
         Point a = line.getStart(), b = line.getEnd();
         Point2D worldA = transform.transform(a.x, a.y), worldB = transform.transform(b.x, b.y);
         Point2D moved = (endpoint == 0 ? worldA : worldB).add(point.subtract(start));
-        double length = Math.hypot(b.x - a.x, b.y - a.y);
-        if (source instanceof ErasedShape && length > .000001) {
-            // Move the mask with the line, keeping erased parts at the same distance along it.
-            Point2D nextA = endpoint == 0 ? moved : worldA;
-            Point2D nextB = endpoint == 1 ? moved : worldB;
-            double ux = (b.x - a.x) / length, uy = (b.y - a.y) / length;
-            Point2D along = nextB.subtract(nextA).multiply(1 / length);
-            Point2D oldDirection = worldB.subtract(worldA);
-            Point2D oldAcross = transform.deltaTransform(-uy, ux);
-            double thickness = oldDirection.magnitude() > .000001
-                    ? Math.abs(oldDirection.normalize().getX() * oldAcross.getY()
-                            - oldDirection.normalize().getY() * oldAcross.getX())
-                    : oldAcross.magnitude();
-            Point2D direction = nextB.subtract(nextA);
-            if (direction.magnitude() < .000001) { direction = oldDirection; }
-            if (direction.magnitude() < .000001) { direction = new Point2D(ux, uy); }
-            direction = direction.normalize();
-            double sign = transform.determinant() < 0 ? -1 : 1;
-            Point2D across = new Point2D(-direction.getY(), direction.getX()).multiply(thickness * sign);
-            double xx = along.getX() * ux - across.getX() * uy;
-            double xy = along.getX() * uy + across.getX() * ux;
-            double yx = along.getY() * ux - across.getY() * uy;
-            double yy = along.getY() * uy + across.getY() * ux;
-            Affine changed = new Affine(xx, xy, nextA.getX() - xx * a.x - xy * a.y,
-                    yx, yy, nextA.getY() - yx * a.x - yy * a.y);
-            return new TransformedShape(source, changed);
-        }
         try {
             Point2D local = transform.inverseTransform(moved);
             Point changed = new Point(local.getX(), local.getY());
             Shape edited = line.withEndpoints(endpoint == 0 ? changed : a, endpoint == 1 ? changed : b);
-            if (source instanceof ErasedShape erased) { edited = erased.withSource(edited); }
             return transform.isIdentity() ? edited : new TransformedShape(edited, transform);
         } catch (NonInvertibleTransformException exception) { return original; }
     }
@@ -267,7 +238,8 @@ public class SelectionOverlay extends Pane implements Observer {
             for (int i = 0; i < points.length; i++) {
                 Point2D point = transform.transform(points[i].x, points[i].y);
                 screen[i] = panel.drawingToCanvas(point.getX(), point.getY());
-                endpoints[i].setX(screen[i].getX() - 4); endpoints[i].setY(screen[i].getY() - 4);
+                endpoints[i].setX(screen[i].getX() - ResizeHandle.SIZE / 2);
+                endpoints[i].setY(screen[i].getY() - ResizeHandle.SIZE / 2);
             }
             endpointBody.setStartX(screen[0].getX()); endpointBody.setStartY(screen[0].getY());
             endpointBody.setEndX(screen[1].getX()); endpointBody.setEndY(screen[1].getY());

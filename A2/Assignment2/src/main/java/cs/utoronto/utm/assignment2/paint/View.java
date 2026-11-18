@@ -137,12 +137,10 @@ public class View implements EventHandler<ActionEvent>, Observer {
                         + (int)Math.ceil(paintPanel.getDrawingHeight()) + " px",
                 paintPanel.widthProperty(), paintPanel.heightProperty()));
         KeyboardDrawingController keyboard = paintPanel.getKeyboardController();
-        keyboard.statusProperty().addListener((observable, previous, current) -> {
-            if (keyboard.isEnabled() && paintPanel.isFocused()) {
-                Point point = keyboard.getCursorPosition();
-                showCursorPosition(point.x - paintPanel.getDrawingBounds().getMinX(),
-                        point.y - paintPanel.getDrawingBounds().getMinY());
-            }
+        keyboard.statusProperty().addListener((observable, previous, current) ->
+                updateKeyboardCursorPosition());
+        paintPanel.focusedProperty().addListener((observable, previous, focused) -> {
+            if (focused) { updateKeyboardCursorPosition(); }
         });
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -150,6 +148,15 @@ public class View implements EventHandler<ActionEvent>, Observer {
         bar.getStyleClass().add("bottom-status-bar");
         bar.setAlignment(Pos.CENTER_LEFT);
         return bar;
+    }
+
+    /** Shows the keyboard cursor position when it moves or the canvas gains focus. */
+    private void updateKeyboardCursorPosition() {
+        KeyboardDrawingController keyboard = paintPanel.getKeyboardController();
+        if (!keyboard.isEnabled() || !paintPanel.isFocused()) { return; }
+        Point point = keyboard.getCursorPosition();
+        var bounds = paintPanel.getDrawingBounds();
+        showCursorPosition(point.x - bounds.getMinX(), point.y - bounds.getMinY());
     }
 
     /** Shows where the mouse is on the paper in the status bar. */

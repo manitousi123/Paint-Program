@@ -23,7 +23,7 @@ public class ZoomControlsPanel extends HBox {
         this.panel = panel;
         setAlignment(Pos.CENTER_RIGHT);
         setId("zoomControls");
-        for (double level : PaintPanel.ZOOM_LEVELS) { zoom.getItems().add(percent(level)); }
+        for (double level : PaintPanel.getZoomLevels()) { zoom.getItems().add(percent(level)); }
         zoom.setId("zoomPicker"); zoom.setAccessibleText("Canvas zoom"); zoom.setPrefWidth(84);
         out.setId("zoomOut"); out.setAccessibleText("Zoom out"); out.setTooltip(new Tooltip("Zoom out"));
         in.setId("zoomIn"); in.setAccessibleText("Zoom in"); in.setTooltip(new Tooltip("Zoom in"));

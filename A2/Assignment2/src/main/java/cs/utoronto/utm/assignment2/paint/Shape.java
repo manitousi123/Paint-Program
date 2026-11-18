@@ -6,7 +6,7 @@ import javafx.geometry.Bounds;
 /**
  * Anything that can be stored in the PaintModel and drawn on the canvas.
  * Each shape owns its geometry and its colour.
- * Saved shapes aren't edited directly, moving/resizing/erasing makes a new shape
+ * Saved shapes aren't edited directly, moving/resizing makes a new shape
  * and swaps it in so it can be undone.
  */
 public interface Shape {

@@ -26,7 +26,7 @@ public class DrawingSettingsPanel extends HBox {
         fill.setId("fillStylePicker"); fill.setAccessibleText("Shape fill style");
         fill.setPrefWidth(96);
         for (int w = 1; w <= DrawingStyle.MAX_LINE_WIDTH; w++) { width.getItems().add(w); }
-        width.setId("lineWidthPicker"); width.setAccessibleText("Line thickness and eraser size");
+        width.setId("lineWidthPicker"); width.setAccessibleText("Line thickness");
         width.setPrefWidth(70);
         GridPane style = new GridPane(); style.setHgap(6); style.setVgap(5);
         style.addRow(0, new Label("Fill"), fill);

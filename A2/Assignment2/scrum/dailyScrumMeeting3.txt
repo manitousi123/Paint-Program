@@ -171,6 +171,7 @@ Nov 16,2026
 
 Nov 17,2026
 	What I did yesterday: Finished the latest fixes and requested grace days.
-	What I will do today: Finish documentation and coordinate Mani's review of BUG4.014.
+	What I will do today: Finish documentation, remove the optional eraser and its related code,
+	    and coordinate Mani's review of BUG4.014.
 	Obstacles I face: Waiting for the grace-days response and teammate review.
 

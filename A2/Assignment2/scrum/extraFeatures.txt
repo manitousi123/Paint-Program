@@ -89,8 +89,8 @@ FeatureName: New paint interface and tools
 
 Description:
 	A ribbon-style toolbar with some tools use words for icons. New tools: a fill bucket that
-	fills an area with the current colour, a colour selector (dropper) that picks up a
-	colour from the drawing, and an eraser whose size follows the Width setting.
+	fills an area with the current colour, and a colour selector (dropper) that picks up a
+	colour from the drawing.
 
 
 Reference:
@@ -116,17 +116,6 @@ Description:
 
 Reference:
 	- US4.010
---------------------------------------------------------------------------------
-FeatureName: Object eraser
-
-Description:
-	The eraser erases parts of the shapes themselves instead of painting white over
-	the canvas, so the erased holes move with a shape when it is dragged, resized or
-	rotated. One eraser stroke is undone in a single step.
-
-
-Reference:
-	- BUG4.011
 --------------------------------------------------------------------------------
 
 Possible features (to address accessibility):

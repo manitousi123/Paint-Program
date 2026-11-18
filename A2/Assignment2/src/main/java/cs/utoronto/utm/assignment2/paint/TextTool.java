@@ -32,8 +32,7 @@ public class TextTool implements DrawingTool {
     private record Edit(TextShape shape, int anchor, int caret) {}
     /** The shape being edited, null if it's a new box. */
     private Shape original;
-    /** Put back on the text when it's saved, so rotated/erased boxes stay that way. */
-    private ErasedShape draftMask;
+    /** Put back on the text when it's saved, so rotated boxes stay that way. */
     private Affine draftTransform = new Affine();
     private Point anchor;
     private Color textColour = Color.BLACK;
@@ -54,10 +53,9 @@ public class TextTool implements DrawingTool {
     public ReadOnlyBooleanProperty selectedProperty() { return selected; }
     public ReadOnlyBooleanProperty editingProperty() { return editing; }
     public boolean isEditing() { return editing.get(); }
-    /** The TextShape inside a transformed/erased shape, or null if it's not text. */
+    /** The TextShape inside a transformed shape, or null if it's not text. */
     public static TextShape textSource(Shape shape) {
         Shape source = TransformedShape.sourceOf(shape);
-        if (source instanceof ErasedShape erased) { source = erased.getSource(); }
         return source instanceof TextShape text ? text : null;
     }
     public Affine getDraftTransform() { return new Affine(draftTransform); }
@@ -175,12 +173,10 @@ public class TextTool implements DrawingTool {
     public void mousePressed(Point point) {
         commit();
         Shape hit = model.shapeAt(point);
-        Shape source = TransformedShape.sourceOf(hit);
         TextShape text = textSource(hit);
         model.select(null);
         if (text != null) {
             original = hit;
-            draftMask = source instanceof ErasedShape erased ? erased : null;
             draftTransform = TransformedShape.transformOf(hit);
             textColour = text.getStyle().getColor();
             format.set(text.getFormat());
@@ -189,7 +185,6 @@ public class TextTool implements DrawingTool {
             resizeBox(bounds.getMinX(), bounds.getMinY(), bounds.getWidth(), bounds.getHeight());
         } else {
             original = null;
-            draftMask = null;
             draftTransform = new Affine();
             draft.set(new TextShape(point, "", NEW_BOX_WIDTH, NEW_BOX_HEIGHT, format.get(), getDrawingStyle()));
             resizeBox(point.x, point.y, NEW_BOX_WIDTH, NEW_BOX_HEIGHT);
@@ -219,11 +214,9 @@ public class TextTool implements DrawingTool {
         TextShape completed = draft.get();
         Shape previous = original;
         Affine transform = draftTransform;
-        ErasedShape mask = draftMask;
         cancel();
         if (completed == null) { return; }
-        Shape content = mask == null ? completed : mask.withSource(completed);
-        Shape saved = transform.isIdentity() ? content : new TransformedShape(content, transform);
+        Shape saved = transform.isIdentity() ? completed : new TransformedShape(completed, transform);
         if (previous != null && completed == textSource(previous)) {
             model.select(previous);
         } else if (completed.getText().isBlank()) {
@@ -235,7 +228,6 @@ public class TextTool implements DrawingTool {
     @Override
     public void cancel() {
         original = null; anchor = null;
-        draftMask = null;
         undo.clear(); redo.clear();
         editing.set(false); draft.set(null);
         draftTransform = new Affine();

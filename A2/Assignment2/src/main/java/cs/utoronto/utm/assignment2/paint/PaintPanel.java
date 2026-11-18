@@ -23,7 +23,7 @@ public class PaintPanel extends Canvas implements Observer {
     public static final double MIN_ZOOM = 0.25;
     public static final double MAX_ZOOM = 4;
     /** Zoom in/out steps through these. */
-    public static final double[] ZOOM_LEVELS = {MIN_ZOOM, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, MAX_ZOOM};
+    private static final double[] ZOOM_LEVELS = {MIN_ZOOM, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, MAX_ZOOM};
 
     private final PaintModel model;
     private final KeyboardDrawingController keyboardController;
@@ -81,6 +81,10 @@ public class PaintPanel extends Canvas implements Observer {
     }
     public Point2D canvasToDrawing(double x, double y) {
         return new Point2D(x / getZoom() + drawingMinX, y / getZoom() + drawingMinY);
+    }
+    /** Returns a copy so callers cannot change the available zoom levels. */
+    public static double[] getZoomLevels() {
+        return ZOOM_LEVELS.clone();
     }
     public double getZoom() { return zoom.get(); }
     public ReadOnlyDoubleProperty zoomProperty() { return zoom.getReadOnlyProperty(); }

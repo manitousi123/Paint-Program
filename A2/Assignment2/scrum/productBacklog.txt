@@ -29,6 +29,10 @@ ISSUE    : Text is affected by the shared shape settings, and free drawing
            The canvas grows right and down, leaving the original drawing
            area off-centre. It should expand equally on all sides, with
            the keyboard cursor starting in the visible centre.
+           Keyboard coordinates should update when drawing is enabled,
+           and other classes should not be able to change the zoom presets.
+           Remove the optional eraser and its mask-handling code to
+           simplify object editing.
 --------------------------------------------------------------------------
 
 # COMPLETED USER STORIES/BUGS BELOW ###########################################
@@ -95,8 +99,8 @@ ESTIMATE : 4 hours    ACTUAL : 6 hours
 AS A     : user
 I WANT   : A top toolbar with grouped tools, a separate Free draw section,
            scrollable shapes, colour presets and a custom colour menu.
-           It should include fill bucket, colour selector, eraser and
-           zoom tools, a dark mode toggle, bottom-right zoom controls,
+           It should include fill bucket, colour selector and zoom tools,
+           a dark mode toggle, bottom-right zoom controls,
            and bottom-left cursor coordinates and canvas dimensions.
 SO THAT  : I can find and use the drawing controls more easily.
 --------------------------------------------------------------------------
@@ -124,6 +128,7 @@ SO THAT  : I can adjust shapes after placing them.
 --------------------------------------------------------------------------
 TYPE     : BUG BUG4.011 : ibrah825 : Complete
 NAME     : Erasing objects
+# Historical fix: the optional eraser was later removed in BUG4.014.
 PRIORITY : 1
 ESTIMATE : 2 hours    ACTUAL : 3 hours
 ISSUE    : Erasing painted white over objects, so moving an object
