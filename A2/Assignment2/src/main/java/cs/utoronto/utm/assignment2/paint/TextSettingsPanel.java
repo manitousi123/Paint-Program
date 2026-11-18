@@ -9,7 +9,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.paint.Color;
 
-/** Formatting bar for the selected Text tool. Character settings affect selected text or subsequent typing. */
+/** Formatting bar for the Text tool. Settings apply to the whole text box. */
 public class TextSettingsPanel extends FlowPane {
     /** Allowed font sizes. */
     private static final double MIN_FONT_SIZE = 6, MAX_FONT_SIZE = 144;
@@ -77,7 +77,7 @@ public class TextSettingsPanel extends FlowPane {
         getChildren().addAll(new Label("Font:"), family, new Label("Size:"), size,
                 bold, italic, underline, strike, alignment, new Label("Colour:"), colour,
                 background, backgroundColour, done, cancel,
-                new Label("Select text to format it, or change settings for new typing. Ctrl+Enter: done. Esc: cancel."));
+                new Label("Settings apply to the whole box. Ctrl+Enter: done. Esc: cancel."));
         reload();
         family.setOnAction(event -> applyFormat());
         size.setOnAction(event -> applyFormat());
@@ -92,8 +92,7 @@ public class TextSettingsPanel extends FlowPane {
         tool.formatProperty().addListener(observable -> reload());
         tool.draftProperty().addListener(observable -> reload());
         tool.selectedProperty().addListener(observable -> reload());
-        tool.caretProperty().addListener(observable -> reload());
-        tool.anchorProperty().addListener(observable -> reload());
+        tool.styleProperty().addListener(observable -> reload());
     }
 
     private void reload() {

@@ -9,6 +9,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 import javafx.scene.transform.Scale;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 
 /**
  * A saved text box, including its content, dimensions and formatting.
@@ -22,7 +24,6 @@ public class TextShape implements Shape {
 
     private final Point position;
     private final String text;
-    private final StyledText document;
     private final double width;
     private final double height;
     private final TextFormat format;
@@ -32,25 +33,19 @@ public class TextShape implements Shape {
 
     public TextShape(Point position, String text, double width, double height,
                      TextFormat format, DrawingStyle style) {
-        this(position, StyledText.of(text, format, style), width, height, format, style);
-    }
-
-    private TextShape(Point position, StyledText document, double width, double height,
-                      TextFormat format, DrawingStyle style) {
         if (!(width > 0 && height > 0)) {
             throw new IllegalArgumentException("A text box needs a positive width and height");
         }
         this.position = position;
-        this.document = document;
-        this.text = document.getText();
+        this.text = text;
         this.width = width;
         this.height = height;
         this.format = format;
         this.style = new DrawingStyle(style.getColor());
     }
 
-    public StyledText getDocument() { return document; }
-    public TextShape withDocument(StyledText value) {
+    public TextShape withText(String value) {
+        if (text.equals(value)) { return this; }
         return new TextShape(position, value, width, height, format, style);
     }
 
@@ -59,12 +54,12 @@ public class TextShape implements Shape {
     public DrawingStyle getStyle() { return style; }
     public TextShape withBounds(double x, double y, double w, double h) {
         if (position.x == x && position.y == y && width == w && height == h) { return this; }
-        return new TextShape(new Point(x, y), document, w, h, format, style);
+        return new TextShape(new Point(x, y), text, w, h, format, style);
     }
 
     public TextShape withFormat(TextFormat value, DrawingStyle drawingStyle) {
-        if (format == value && style == drawingStyle) { return this; }
-        return new TextShape(position, document, width, height, value, drawingStyle);
+        if (format.equals(value) && style.getColor().equals(drawingStyle.getColor())) { return this; }
+        return new TextShape(position, text, width, height, value, drawingStyle);
     }
 
     @Override
@@ -77,7 +72,7 @@ public class TextShape implements Shape {
 
     @Override
     public Shape copy(double dx, double dy) {
-        return new TextShape(new Point(position.x + dx, position.y + dy), document,
+        return new TextShape(new Point(position.x + dx, position.y + dy), text,
                 width, height, format, style);
     }
 
@@ -101,7 +96,17 @@ public class TextShape implements Shape {
     }
 
     private WritableImage renderText(double scale) {
-        var flow = document.createFlow(Math.max(1, width - 2 * PADDING), format.getAlignment());
+        Text content = new Text(text);
+        content.setFont(format.getFont());
+        content.setFill(style.getColor());
+        content.setUnderline(format.isUnderline());
+        content.setStrikethrough(format.isStrikethrough());
+        TextFlow flow = new TextFlow(content);
+        double textWidth = Math.max(1, width - 2 * PADDING);
+        flow.setTextAlignment(format.getAlignment());
+        flow.setPrefWidth(textWidth);
+        flow.resize(textWidth, flow.prefHeight(textWidth));
+        flow.layout();
         flow.setLayoutX(PADDING);
         flow.setLayoutY(PADDING);
         SnapshotParameters parameters = new SnapshotParameters();

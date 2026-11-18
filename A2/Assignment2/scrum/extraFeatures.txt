@@ -26,9 +26,9 @@ FeatureName: Text tool
 Description:
 	Users can click on the canvas to make a text box (or drag to size it) and type
 	into it. Clicking an existing box edits it again. A formatting bar sets the font,
-	size, bold, italic, underline, text colour and background, and works on the
-	selected text or on new typing if nothing is selected. Ctrl/Cmd+Enter finishes
-	and Escape cancels.
+	size, bold, italic, underline, text colour and background for the whole box.
+	JavaFX TextArea handles typing, selection, clipboard and typing Undo/Redo.
+	Ctrl/Cmd+Enter finishes and Escape cancels.
 
 
 Reference:

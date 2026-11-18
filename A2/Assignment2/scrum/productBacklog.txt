@@ -33,6 +33,8 @@ ISSUE    : Text is affected by the shared shape settings, and free drawing
            and other classes should not be able to change the zoom presets.
            Remove the optional eraser and its mask-handling code to
            simplify object editing.
+           Use JavaFX TextArea and whole-box formatting instead of the
+           custom rich-text editor.
 --------------------------------------------------------------------------
 
 # COMPLETED USER STORIES/BUGS BELOW ###########################################
@@ -111,8 +113,9 @@ ESTIMATE : 4 hours    ACTUAL : 5 hours
 AS A     : user
 I WANT   : To click or drag to place a text box, type directly into it,
            resize it and reopen it for editing. The text toolbar should
-           apply character settings to selected text or new typing,
-           with controls for alignment and the box background.
+           apply one font, size, colour and format to the whole box,
+           with controls for alignment and the box background. Use JavaFX
+           TextArea for typing, selection, clipboard and typing Undo/Redo.
 SO THAT  : I can edit and format text directly on the canvas.
 --------------------------------------------------------------------------
 TYPE     : USER STORY US4.010 : ibrah825 : Complete

@@ -65,6 +65,8 @@ public class View implements EventHandler<ActionEvent>, Observer {
         });
         this.textTool.editingProperty().addListener(observable -> updateEditMenu());
         this.textEditor.getTextArea().selectedTextProperty().addListener(observable -> updateEditMenu());
+        this.textEditor.getTextArea().undoableProperty().addListener(observable -> updateEditMenu());
+        this.textEditor.getTextArea().redoableProperty().addListener(observable -> updateEditMenu());
         this.shapeChooserPanel = new ShapeChooserPanel(this);
 
         BorderPane root = new BorderPane();
@@ -259,8 +261,8 @@ public class View implements EventHandler<ActionEvent>, Observer {
         cutItem.setDisable(editing ? !selectedText : !paintModel.hasSelection());
         copyItem.setDisable(editing ? !selectedText : !paintModel.hasSelection());
         pasteItem.setDisable(editing ? !Clipboard.getSystemClipboard().hasString() : !paintModel.canPaste());
-        if (undoButton != null) { undoButton.setDisable(editing ? !textTool.canUndoEdit() : !paintModel.canUndo()); }
-        if (redoButton != null) { redoButton.setDisable(editing ? !textTool.canRedoEdit() : !paintModel.canRedo()); }
+        if (undoButton != null) { undoButton.setDisable(editing ? !textEditor.getTextArea().isUndoable() : !paintModel.canUndo()); }
+        if (redoButton != null) { redoButton.setDisable(editing ? !textEditor.getTextArea().isRedoable() : !paintModel.canRedo()); }
         clearItem.setDisable(!paintModel.canClear());
     }
 
@@ -279,8 +281,8 @@ public class View implements EventHandler<ActionEvent>, Observer {
     public void executeCommand(String command) {
         if (textTool.isEditing()) {
             switch (command) {
-                case "Undo" -> { textTool.undoEdit(); updateEditMenu(); return; }
-                case "Redo" -> { textTool.redoEdit(); updateEditMenu(); return; }
+                case "Undo" -> { textEditor.getTextArea().undo(); updateEditMenu(); return; }
+                case "Redo" -> { textEditor.getTextArea().redo(); updateEditMenu(); return; }
                 case "Cut" -> { textEditor.getTextArea().cut(); updateEditMenu(); return; }
                 case "Copy" -> { textEditor.getTextArea().copy(); updateEditMenu(); return; }
                 case "Paste" -> { textEditor.getTextArea().paste(); updateEditMenu(); return; }

@@ -91,3 +91,9 @@
 .paint-root .scroll-bar .increment-button, .paint-root .scroll-bar .decrement-button { -fx-background-color: -paint-track; }
 .paint-root .scroll-bar .increment-arrow, .paint-root .scroll-bar .decrement-arrow { -fx-background-color: -paint-caption; }
 .paint-root .scroll-pane .corner { -fx-background-color: -paint-track; }
+.box-text { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.box-text .content { -fx-background-color: transparent; -fx-padding: 0; }
+.box-text.text-underlined .text { -fx-underline: true; }
+.box-text.text-struck .text { -fx-strikethrough: true; }
+.box-text.text-centred .text { -fx-text-alignment: center; }
+.box-text.text-right .text { -fx-text-alignment: right; }
