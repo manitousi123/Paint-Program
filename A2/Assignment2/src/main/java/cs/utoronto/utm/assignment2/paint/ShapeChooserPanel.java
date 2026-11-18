@@ -40,11 +40,8 @@ public class ShapeChooserPanel extends HBox implements EventHandler<ActionEvent>
 
         GridPane tools = new GridPane();
         tools.setHgap(3); tools.setVgap(3);
-        tools.add(namedTool("Fill", "Fill bucket", "Fill a connected area with the current colour", new FillTool(model, panel)), 0, 0);
-        tools.add(namedTool("Dropper", "Color selector", "Pick a colour from the drawing", new DropperTool(model, panel)), 1, 0);
-        tools.add(namedTool("Text", "Text", "Place and edit a text box", view.getTextTool()), 2, 0);
-        tools.add(namedTool("Eraser", "Eraser", "White eraser; width setting changes its size", new EraserTool(model)), 0, 1);
-        tools.add(namedTool("Zoom", "Zoom", "Click to zoom in; right-click to zoom out", new ZoomTool(panel)), 1, 1);
+        tools.add(namedTool("Dropper", "Color selector", "Pick a colour from the drawing", new DropperTool(model, panel)), 0, 0);
+        tools.add(namedTool("Text", "Text", "Place and edit a text box", view.getTextTool()), 0, 1);
 
         Button freeDraw = shapeButton("Squiggle", "Draw a freehand stroke", new SquiggleTool(model));
         freeDraw.setAccessibleText("Free draw");

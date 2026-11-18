@@ -6,7 +6,7 @@ import javafx.geometry.Bounds;
 /**
  * Anything that can be stored in the PaintModel and drawn on the canvas.
  * Each shape owns its geometry and its colour.
- * Saved shapes aren't edited directly, moving/resizing/erasing makes a new shape
+ * Saved shapes aren't edited directly, moving/resizing makes a new shape
  * and swaps it in so it can be undone.
  */
 public interface Shape {
@@ -24,6 +24,9 @@ public interface Shape {
         return point.x >= b.getMinX() - HIT_TOLERANCE && point.x <= b.getMaxX() + HIT_TOLERANCE
                 && point.y >= b.getMinY() - HIT_TOLERANCE && point.y <= b.getMaxY() + HIT_TOLERANCE;
     }
+
+    /** Whether a newly drawn object should immediately show selection controls. */
+    default boolean autoSelectAfterCreation() { return true; }
 
     /** A new copy of this shape moved by dx, dy. */
     Shape copy(double dx, double dy);

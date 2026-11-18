@@ -11,7 +11,6 @@ import java.util.List;
 public class DrawingSettingsPanel extends HBox {
     private static final int PALETTE_COLUMNS = 12;
     private final PaintModel model;
-    private final TextTool textTool;
     private final ColorPicker colour = new ColorPicker();
     private final ComboBox<String> fill = new ComboBox<>();
     private final ComboBox<Integer> width = new ComboBox<>();
@@ -20,15 +19,14 @@ public class DrawingSettingsPanel extends HBox {
     /** Stops the listeners from firing while refresh() updates the controls. */
     private boolean updating;
 
-    public DrawingSettingsPanel(PaintModel model, TextTool textTool) {
+    public DrawingSettingsPanel(PaintModel model) {
         this.model = model;
-        this.textTool = textTool;
         setAlignment(Pos.CENTER_LEFT);
         fill.getItems().addAll("Filled", "Outline");
         fill.setId("fillStylePicker"); fill.setAccessibleText("Shape fill style");
         fill.setPrefWidth(96);
         for (int w = 1; w <= DrawingStyle.MAX_LINE_WIDTH; w++) { width.getItems().add(w); }
-        width.setId("lineWidthPicker"); width.setAccessibleText("Line thickness and eraser size");
+        width.setId("lineWidthPicker"); width.setAccessibleText("Line thickness");
         width.setPrefWidth(70);
         GridPane style = new GridPane(); style.setHgap(6); style.setVgap(5);
         style.addRow(0, new Label("Fill"), fill);
@@ -93,7 +91,6 @@ public class DrawingSettingsPanel extends HBox {
 
     private void chooseColour(Color value) {
         model.setCurrentStyle(model.getCurrentStyle().withColor(value));
-        if (textTool != null && textTool.selectedProperty().get()) { textTool.setColour(value); }
     }
 
     private void refresh() {

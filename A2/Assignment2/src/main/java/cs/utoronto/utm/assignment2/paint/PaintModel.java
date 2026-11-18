@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Observable;
 
@@ -43,7 +42,7 @@ public class PaintModel extends Observable {
 
     /** Adds a new shape on top of the drawing. Can be undone. */
     public void addShape(Shape shape) {
-        selected = shape;
+        selected = shape.autoSelectAfterCreation() ? shape : null;
         run(new AddShapeCommand(shapes, shape));
     }
 
@@ -60,19 +59,6 @@ public class PaintModel extends Observable {
         if (!shapes.contains(original) || original == replacement) { return; }
         if (selected == original) { selected = replacement; }
         run(new ReplaceShapeCommand(shapes, original, replacement));
-    }
-
-    /** Apply one eraser stroke to several layers as one undoable action. */
-    public void replaceShapes(Map<Shape, Shape> replacements) {
-        List<Command> commands = new ArrayList<>();
-        for (Shape shape : shapes) {
-            if (!replacements.containsKey(shape)) { continue; }
-            Shape replacement = replacements.get(shape);
-            commands.add(replacement == null ? new RemoveShapeCommand(shapes, shape)
-                    : new ReplaceShapeCommand(shapes, shape, replacement));
-            if (selected == shape) { selected = replacement; }
-        }
-        if (!commands.isEmpty()) { run(new CompoundCommand(commands)); }
     }
 
     /** Reverses the most recent command and keeps it so it can be redone. */
@@ -159,7 +145,9 @@ public class PaintModel extends Observable {
             return;
         }
         clipboard = clipboard.copy(PASTE_OFFSET, PASTE_OFFSET);
-        addShape(clipboard.copy(0, 0));
+        Shape pasted = clipboard.copy(0, 0);
+        addShape(pasted);
+        select(pasted);
     }
 
     /** True when a shape is selected, so Cut and Copy have something to act on. */

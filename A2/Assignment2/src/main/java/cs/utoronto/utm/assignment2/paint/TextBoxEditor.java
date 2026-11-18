@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.input.KeyCode;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
@@ -15,17 +16,18 @@ public class TextBoxEditor extends Pane {
 
     private final TextTool tool;
     private final PaintPanel panel;
-    private final RichTextEditor area;
+    private final TextArea area = new TextArea();
     private final Region frame = new Region();
     private final Region[] handles = new Region[ResizeHandle.values().length];
     /** Where the box and mouse were when the resize started. */
     private Bounds resizeStart;
     private Point2D pointerStart;
+    /** Prevents loading a draft from being treated as a user's text edit. */
+    private boolean updating;
 
     public TextBoxEditor(TextTool tool, PaintPanel panel) {
         this.tool = tool;
         this.panel = panel;
-        this.area = new RichTextEditor(tool);
         setManaged(false);
         setPickOnBounds(false);
         setId("textBoxEditor");
@@ -33,9 +35,14 @@ public class TextBoxEditor extends Pane {
         frame.setMouseTransparent(true);
         frame.setStyle(frameStyle(null));
         area.setManaged(false);
+        area.setWrapText(true);
+        area.getStyleClass().add("box-text");
         area.setId("inlineTextArea");
         area.setAccessibleText("Text box content");
         area.setAccessibleHelp("Type your text. Use the toolbar to format it. Control Enter finishes; Escape cancels.");
+        area.textProperty().addListener((observable, previous, text) -> {
+            if (!updating) { tool.setText(text); }
+        });
         area.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {
                 tool.cancel(); panel.requestFocus(); event.consume();
@@ -62,11 +69,12 @@ public class TextBoxEditor extends Pane {
                 double dx = now.getX() - pointerStart.getX(), dy = now.getY() - pointerStart.getY();
                 double left = resizeStart.getMinX(), top = resizeStart.getMinY();
                 double right = resizeStart.getMaxX(), bottom = resizeStart.getMaxY();
+                var bounds = panel.getDrawingBounds();
                 // only move the edges this handle is on
-                if (h.dx < 0) { left = Math.max(0, Math.min(right - TextTool.MIN_BOX_WIDTH, left + dx)); }
-                if (h.dx > 0) { right = Math.min(panel.getDrawingWidth(), Math.max(left + TextTool.MIN_BOX_WIDTH, right + dx)); }
-                if (h.dy < 0) { top = Math.max(0, Math.min(bottom - TextTool.MIN_BOX_HEIGHT, top + dy)); }
-                if (h.dy > 0) { bottom = Math.min(panel.getDrawingHeight(), Math.max(top + TextTool.MIN_BOX_HEIGHT, bottom + dy)); }
+                if (h.dx < 0) { left = Math.max(bounds.getMinX(), Math.min(right - TextTool.MIN_BOX_WIDTH, left + dx)); }
+                if (h.dx > 0) { right = Math.min(bounds.getMaxX(), Math.max(left + TextTool.MIN_BOX_WIDTH, right + dx)); }
+                if (h.dy < 0) { top = Math.max(bounds.getMinY(), Math.min(bottom - TextTool.MIN_BOX_HEIGHT, top + dy)); }
+                if (h.dy > 0) { bottom = Math.min(bounds.getMaxY(), Math.max(top + TextTool.MIN_BOX_HEIGHT, bottom + dy)); }
                 tool.resizeBox(left, top, right - left, bottom - top);
                 event.consume();
             });
@@ -86,21 +94,44 @@ public class TextBoxEditor extends Pane {
         refresh();
     }
 
-    public RichTextEditor getTextArea() { return area; }
+    public TextArea getTextArea() { return area; }
 
     public void requestEditorFocus() {
         Platform.runLater(() -> { if (tool.isEditing()) { area.requestFocus(); } });
     }
 
+    /** Updates the live editor from the draft, keeping native typing history within each session. */
     private void refresh() {
         resize(panel.getDrawingWidth(), panel.getDrawingHeight());
+        // Apply the box's saved transform before the paper origin and zoom.
         Affine transform = new Affine();
         transform.appendScale(panel.getZoom(), panel.getZoom());
+        transform.appendTranslation(-panel.getDrawingBounds().getMinX(), -panel.getDrawingBounds().getMinY());
         transform.append(tool.getDraftTransform());
         getTransforms().setAll(transform);
         TextShape draft = tool.getDraft();
         setVisible(draft != null);
+        updating = true;
+        String text = draft == null ? "" : draft.getText();
+        // Preserve the caret and Undo while typing. Ending a session resets history,
+        // even if the text is already empty, so it cannot carry over to another box.
+        if (draft == null || !area.getText().equals(text)) {
+            area.setText(text);
+            area.positionCaret(text.length());
+        }
+        updating = false;
         if (draft == null) { return; }
+        TextFormat format = draft.getFormat();
+        area.setFont(format.getFont());
+        area.setStyle("-fx-text-fill: " + cssColour(draft.getStyle().getColor()) + ";");
+        area.getStyleClass().removeAll("text-underlined", "text-struck", "text-centred", "text-right");
+        if (format.isUnderline()) { area.getStyleClass().add("text-underlined"); }
+        if (format.isStrikethrough()) { area.getStyleClass().add("text-struck"); }
+        switch (format.getAlignment()) {
+            case CENTER -> area.getStyleClass().add("text-centred");
+            case RIGHT -> area.getStyleClass().add("text-right");
+            default -> {}
+        }
         Bounds b = draft.getBounds();
         double padding = TextShape.PADDING, half = ResizeHandle.SIZE / 2;
         area.resizeRelocate(b.getMinX() + padding, b.getMinY() + padding,

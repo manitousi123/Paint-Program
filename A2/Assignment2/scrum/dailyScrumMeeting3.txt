@@ -130,18 +130,49 @@ Nov 9,2026
     What I will do today: Finish US3.005, US3.006, and US3.007, request teammate reviews, and update documentation.
     Obstacles I face: Waiting for teammate reviews and keeping branch documentation consistent.
 
+# Entries for Nov 10-17 added retrospectively on Nov 17,2026.
+
 Nov 10,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Finished Sprint 3 selectors and documentation.
+	What I will do today: Updated my Scrum notes.
+	Obstacles I face: N/A
 
 Nov 11,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Updated my Scrum notes.
+	What I will do today: Implemented straight line, arrow, text and keyboard drawing tools.
+	Obstacles I face: N/A
 
 Nov 12,2026
-	What I did yesterday:
-	What I will do today:
-	Obstacles I face:
+	What I did yesterday: Implemented the new drawing tools.
+	What I will do today: Added zoom controls, requested review and reviewed Mani's features.
+	Obstacles I face: Issues found during review needed fixing.
+
+Nov 13,2026
+	What I did yesterday: Added zoom and reviewed Mani's work.
+	What I will do today: Fixed arrow selection and merged Mani's features.
+	Obstacles I face: Arrow selection needed correction.
+
+Nov 14,2026
+	What I did yesterday: Fixed arrow selection and merged Mani's features.
+	What I will do today: N/A
+	Obstacles I face: N/A
+
+Nov 15,2026
+	What I did yesterday: N/A
+	What I will do today: Pushed the interface update, improved text editing, resize/rotation,
+	    eraser and keyboard fixes for review.
+	Obstacles I face: Erased objects reappearing when moved, and keyboard input edge cases.
+
+Nov 16,2026
+	What I did yesterday: Submitted the Sprint 4 changes for review.
+	What I will do today: Fixed independent text settings, selection handles and canvas centring;
+	    pushed BUG4.014, reviewed Mani's cleanup and requested grace days.
+	Obstacles I face: Merge conflicts with Mani's refactor and uncertainty about the deadline.
+
+Nov 17,2026
+	What I did yesterday: Finished the latest fixes and requested grace days.
+	What I will do today: Finish documentation, remove the optional eraser, simplify text editing
+	    with JavaFX TextArea, remove the fill bucket and separate zoom tool while keeping
+	    rotation and bottom-right zoom controls, and coordinate Mani's review of BUG4.014.
+	Obstacles I face: Waiting for the grace-days response and teammate review.
 

@@ -6,12 +6,15 @@ import javafx.scene.canvas.GraphicsContext;
 public class Arrow extends Line {
     /** Head can't be longer than 40% of the arrow. */
     private static final double MAX_HEAD_FRACTION = 0.4;
-    /** Head length for a 1px line, gets bigger for thicker lines. */
+    /** Base head length, before adding extra length for the line width. */
     private static final double BASE_HEAD_LENGTH = 10;
     /** 30 degrees between the line and each side of the head. */
     private static final double BARB_ANGLE = Math.PI / 6;
 
     public Arrow(Point start, Point end, DrawingStyle style) { super(start, end, style); }
+
+    @Override
+    public Arrow withEndpoints(Point start, Point end) { return new Arrow(start, end, getStyle()); }
 
     /** Must return an Arrow; the inherited Line.copy() would drop the arrowhead. */
     @Override

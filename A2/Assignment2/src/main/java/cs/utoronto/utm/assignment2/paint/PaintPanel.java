@@ -1,7 +1,7 @@
 package cs.utoronto.utm.assignment2.paint;
 import javafx.geometry.Rectangle2D;
+import javafx.geometry.Point2D;
 import javafx.scene.SnapshotParameters;
-import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
 import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.beans.property.ReadOnlyDoubleWrapper;
@@ -15,6 +15,7 @@ import java.util.Observer;
  * Drawing surface shared by mouse and keyboard input.
  * Redraws all the shapes when the model changes and passes mouse input to the current tool.
  * The drawing size is in un-zoomed pixels, the canvas on screen is that times the zoom.
+ * Centred growth can make drawing coordinates negative; saved shape coordinates stay unchanged.
  */
 public class PaintPanel extends Canvas implements Observer {
     /** Starting size of the paper before the window resizes it. */
@@ -22,7 +23,7 @@ public class PaintPanel extends Canvas implements Observer {
     public static final double MIN_ZOOM = 0.25;
     public static final double MAX_ZOOM = 4;
     /** Zoom in/out steps through these. */
-    public static final double[] ZOOM_LEVELS = {MIN_ZOOM, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, MAX_ZOOM};
+    private static final double[] ZOOM_LEVELS = {MIN_ZOOM, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, MAX_ZOOM};
 
     private final PaintModel model;
     private final KeyboardDrawingController keyboardController;
@@ -32,6 +33,11 @@ public class PaintPanel extends Canvas implements Observer {
     private Shape transformOriginal, transformPreview;
     private double drawingWidth = INITIAL_SIZE;
     private double drawingHeight = INITIAL_SIZE;
+    /**
+     * Artwork coordinates at the paper's top-left.
+     * Canvas position = (artwork position - minimum) * zoom.
+     */
+    private double drawingMinX, drawingMinY;
     private final ReadOnlyDoubleWrapper zoom = new ReadOnlyDoubleWrapper(1);
 
     public PaintPanel(PaintModel model) {
@@ -48,9 +54,7 @@ public class PaintPanel extends Canvas implements Observer {
         setOnMousePressed(event -> {
             keyboardController.cancelStroke();
             requestFocus();
-            if (event.getButton() == MouseButton.SECONDARY) {
-                tool.mouseSecondaryPressed(drawingPoint(event.getX(), event.getY()));
-            } else if (event.getButton() == MouseButton.PRIMARY) {
+            if (event.getButton() == MouseButton.PRIMARY) {
                 startDrawing(drawingPoint(event.getX(), event.getY()));
             }
         });
@@ -71,6 +75,21 @@ public class PaintPanel extends Canvas implements Observer {
     public KeyboardDrawingController getKeyboardController() { return keyboardController; }
     public double getDrawingWidth() { return drawingWidth; }
     public double getDrawingHeight() { return drawingHeight; }
+    public Rectangle2D getDrawingBounds() {
+        return new Rectangle2D(drawingMinX, drawingMinY, drawingWidth, drawingHeight);
+    }
+    /** Converts unchanged artwork coordinates to pixels on this Canvas. */
+    public Point2D drawingToCanvas(double x, double y) {
+        return new Point2D((x - drawingMinX) * getZoom(), (y - drawingMinY) * getZoom());
+    }
+    /** Reverses drawingToCanvas so tools receive artwork coordinates at any origin or zoom. */
+    public Point2D canvasToDrawing(double x, double y) {
+        return new Point2D(x / getZoom() + drawingMinX, y / getZoom() + drawingMinY);
+    }
+    /** Returns a copy so callers cannot change the available zoom levels. */
+    public static double[] getZoomLevels() {
+        return ZOOM_LEVELS.clone();
+    }
     public double getZoom() { return zoom.get(); }
     public ReadOnlyDoubleProperty zoomProperty() { return zoom.getReadOnlyProperty(); }
     public boolean toolCompletesOnPress() { return tool.completesOnPress(); }
@@ -86,26 +105,17 @@ public class PaintPanel extends Canvas implements Observer {
         }
     }
 
-    /** A logical-resolution view of the completed artwork, excluding editor overlays. */
-    public WritableImage renderArtwork() {
-        Canvas canvas = new Canvas(Math.ceil(drawingWidth), Math.ceil(drawingHeight));
-        GraphicsContext graphics = canvas.getGraphicsContext2D();
-        graphics.setFill(Color.WHITE);
-        graphics.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-        for (Shape shape : model.getShapes()) { shape.draw(graphics); }
-        return canvas.snapshot(null, null);
-    }
-
     /** Colour on the canvas at point (used by the dropper). */
     public Color sampleColour(Point point) {
         SnapshotParameters parameters = new SnapshotParameters();
         parameters.setFill(Color.WHITE);
-        var pixel = localToParent(point.x * getZoom(), point.y * getZoom());
+        var local = drawingToCanvas(point.x, point.y);
+        var pixel = localToParent(local);
         parameters.setViewport(new Rectangle2D(pixel.getX(), pixel.getY(), 1, 1));
         return snapshot(parameters, null).getPixelReader().getColor(0, 0);
     }
 
-    /** Grow the paper without cropping drawings when the window becomes smaller. */
+    /** Add equal space on opposite sides while keeping artwork coordinates unchanged. */
     public void growDrawingArea(double width, double height) {
         if (!Double.isFinite(width) || !Double.isFinite(height) || width <= 0 || height <= 0) {
             throw new IllegalArgumentException("Drawing dimensions must be positive and finite");
@@ -113,6 +123,8 @@ public class PaintPanel extends Canvas implements Observer {
         double nextWidth = Math.max(drawingWidth, width);
         double nextHeight = Math.max(drawingHeight, height);
         if (nextWidth == drawingWidth && nextHeight == drawingHeight) { return; }
+        drawingMinX -= (nextWidth - drawingWidth) / 2;
+        drawingMinY -= (nextHeight - drawingHeight) / 2;
         drawingWidth = nextWidth;
         drawingHeight = nextHeight;
         resizeCanvas();
@@ -129,13 +141,14 @@ public class PaintPanel extends Canvas implements Observer {
     private void resizeCanvas() {
         setWidth(drawingWidth * getZoom());
         setHeight(drawingHeight * getZoom());
-        tool.drawingAreaChanged(drawingWidth, drawingHeight);
+        tool.drawingAreaChanged(getDrawingBounds());
         redraw();
     }
     /** Screen position to drawing position, kept inside the paper. */
     private Point drawingPoint(double x, double y) {
-        return new Point(Math.max(0, Math.min(drawingWidth - 1, x / getZoom())),
-                Math.max(0, Math.min(drawingHeight - 1, y / getZoom())));
+        Point2D point = canvasToDrawing(x, y);
+        return new Point(Math.max(drawingMinX, Math.min(drawingMinX + drawingWidth - 1, point.getX())),
+                Math.max(drawingMinY, Math.min(drawingMinY + drawingHeight - 1, point.getY())));
     }
     public void startDrawing(Point point) {
         model.select(null);
@@ -161,7 +174,7 @@ public class PaintPanel extends Canvas implements Observer {
         tool.cancel();
         model.select(null); // switching tools ends the current selection
         tool = nextTool;
-        tool.drawingAreaChanged(drawingWidth, drawingHeight);
+        tool.drawingAreaChanged(getDrawingBounds());
         if (keyboardController.isEnabled()) { requestFocus(); }
         redraw();
     }
@@ -174,6 +187,7 @@ public class PaintPanel extends Canvas implements Observer {
         graphics.clearRect(0, 0, getWidth(), getHeight());
         graphics.save();
         graphics.scale(getZoom(), getZoom());
+        graphics.translate(-drawingMinX, -drawingMinY);
         for (Shape shape : model.getShapes()) {
             if (!tool.hidesShape(shape)) {
                 if (shape == transformOriginal && transformPreview != null) { transformPreview.draw(graphics); }

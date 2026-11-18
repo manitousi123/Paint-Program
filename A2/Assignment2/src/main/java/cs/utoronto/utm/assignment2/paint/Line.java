@@ -5,7 +5,7 @@ import javafx.geometry.Bounds;
 import javafx.scene.canvas.GraphicsContext;
 
 /** A straight line with settings captured at its start. */
-public class Line implements Shape {
+public class Line implements EditableLine {
     private final Point start;
     private Point end;
     private final DrawingStyle style;
@@ -20,6 +20,9 @@ public class Line implements Shape {
     public Point getStart() { return start; }
     public Point getEnd() { return end; }
     public DrawingStyle getStyle() { return style; }
+
+    @Override
+    public Line withEndpoints(Point start, Point end) { return new Line(start, end, style); }
 
     @Override
     public Bounds getBounds() {
