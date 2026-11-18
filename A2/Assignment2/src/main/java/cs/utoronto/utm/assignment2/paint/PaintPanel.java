@@ -2,7 +2,6 @@ package cs.utoronto.utm.assignment2.paint;
 import javafx.geometry.Rectangle2D;
 import javafx.geometry.Point2D;
 import javafx.scene.SnapshotParameters;
-import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
 import javafx.beans.property.ReadOnlyDoubleProperty;
 import javafx.beans.property.ReadOnlyDoubleWrapper;
@@ -50,9 +49,7 @@ public class PaintPanel extends Canvas implements Observer {
         setOnMousePressed(event -> {
             keyboardController.cancelStroke();
             requestFocus();
-            if (event.getButton() == MouseButton.SECONDARY) {
-                tool.mouseSecondaryPressed(drawingPoint(event.getX(), event.getY()));
-            } else if (event.getButton() == MouseButton.PRIMARY) {
+            if (event.getButton() == MouseButton.PRIMARY) {
                 startDrawing(drawingPoint(event.getX(), event.getY()));
             }
         });
@@ -99,17 +96,6 @@ public class PaintPanel extends Canvas implements Observer {
                 if (ZOOM_LEVELS[i] < getZoom()) { setZoom(ZOOM_LEVELS[i]); return; }
             }
         }
-    }
-
-    /** A logical-resolution view of the completed artwork, excluding editor overlays. */
-    public WritableImage renderArtwork() {
-        Canvas canvas = new Canvas(Math.ceil(drawingWidth), Math.ceil(drawingHeight));
-        GraphicsContext graphics = canvas.getGraphicsContext2D();
-        graphics.setFill(Color.WHITE);
-        graphics.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-        graphics.translate(-drawingMinX, -drawingMinY);
-        for (Shape shape : model.getShapes()) { shape.draw(graphics); }
-        return canvas.snapshot(null, null);
     }
 
     /** Colour on the canvas at point (used by the dropper). */

@@ -71,8 +71,8 @@ ESTIMATE : 4 hours    ACTUAL : 6 hours
 AS A     : user
 I WANT   : A top toolbar with grouped tools, a separate Free draw section,
            scrollable shapes, colour presets and a custom colour menu.
-           It should include fill bucket, colour selector and zoom tools,
-           a dark mode toggle, bottom-right zoom controls,
+           It should include a colour selector, a dark mode toggle,
+           bottom-right zoom controls,
            and bottom-left cursor coordinates and canvas dimensions.
 SO THAT  : I can find and use the drawing controls more easily.
 --------------------------------------------------------------------------
@@ -143,4 +143,6 @@ ISSUE    : Text is affected by the shared shape settings, and free drawing
            simplify object editing.
            Use JavaFX TextArea and whole-box formatting instead of the
            custom rich-text editor.
+           Remove the pixel fill bucket and separate zoom tool, keeping
+           the bottom-right zoom controls and object rotation.
 --------------------------------------------------------------------------

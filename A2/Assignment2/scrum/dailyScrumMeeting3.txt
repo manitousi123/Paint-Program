@@ -172,6 +172,7 @@ Nov 16,2026
 Nov 17,2026
 	What I did yesterday: Finished the latest fixes and requested grace days.
 	What I will do today: Finish documentation, remove the optional eraser, simplify text editing
-	    with JavaFX TextArea, and coordinate Mani's review of BUG4.014.
+	    with JavaFX TextArea, remove the fill bucket and separate zoom tool while keeping
+	    rotation and bottom-right zoom controls, and coordinate Mani's review of BUG4.014.
 	Obstacles I face: Waiting for the grace-days response and teammate review.
 

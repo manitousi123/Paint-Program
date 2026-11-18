@@ -11,9 +11,6 @@ import javafx.geometry.Rectangle2D;
 public interface DrawingTool {
     default void mousePressed(Point point) {}
 
-    /** Right click. */
-    default void mouseSecondaryPressed(Point point) {}
-
     default void mouseDragged(Point point) {}
 
     /** End of the drag, this is where the tool adds its shape to the model. */
@@ -34,6 +31,6 @@ public interface DrawingTool {
     /** True if the tool is editing this shape so the canvas shouldn't draw it. */
     default boolean hidesShape(Shape shape) { return false; }
 
-    /** True for one click tools like fill, dropper and zoom. */
+    /** True for one click tools like the colour selector. */
     default boolean completesOnPress() { return false; }
 }

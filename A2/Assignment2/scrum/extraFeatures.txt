@@ -62,8 +62,8 @@ FeatureName: Zooming in and out
 Description:
 	Users should be able to zoom in and out of their canvas view. This can help users with
 	weak eyes or smaller monitors have a better experience using our app. Zoom goes
-	from 25% to 400% with controls in the bottom right (zoom in, zoom out, reset to
-	100%), and the zoom tool zooms in on click and out on right click. Zoomed
+	from 25% to 400% using the percentage menu, slider and zoom buttons in the
+	bottom right. The menu includes 100% to return to normal size. Zoomed
 	drawings can be scrolled without changing the shapes' coordinates.
 
 
@@ -88,9 +88,8 @@ Reference:
 FeatureName: New paint interface and tools
 
 Description:
-	A ribbon-style toolbar with some tools use words for icons. New tools: a fill bucket that
-	fills an area with the current colour, and a colour selector (dropper) that picks up a
-	colour from the drawing.
+	A ribbon-style toolbar with some tools use words for icons. A colour selector
+	(dropper) picks up a colour from the drawing.
 
 
 Reference:
