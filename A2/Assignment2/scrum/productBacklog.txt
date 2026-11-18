@@ -15,11 +15,14 @@
 #     NotStarted,InProgress, Incomplete,Complete
 # as appropriate.
 
+# Times for US4.007-US4.010, BUG4.011, BUG4.012 and BUG4.014 are
+# retrospective approximations, not logged hours (Nov 17,2026).
+
 --------------------------------------------------------------------------
 TYPE     : BUG BUG4.014 : ibrah825 : InProgress
 NAME     : Text, selection and canvas fixes
 PRIORITY : 1
-ESTIMATE : N/A    ACTUAL : N/A
+ESTIMATE : 3 hours    ACTUAL : 4 hours so far
 ISSUE    : Text is affected by the shared shape settings, and free drawing
            is automatically selected after placement. Lines and arrows
            need endpoint handles instead of box resize controls.
@@ -78,7 +81,7 @@ SO THAT  : I can correct mistakes and rearrange or duplicate my drawings.
 TYPE     : USER STORY US4.007 : ibrah825 : Complete
 NAME     : Zoom controls
 PRIORITY : 1
-ESTIMATE : N/A    ACTUAL : N/A
+ESTIMATE : 2 hours    ACTUAL : 2 hours
 AS A     : user
 I WANT   : To choose a canvas zoom from 25% to 400%, zoom in or out,
            and return to 100%. Enlarged drawings can be scrolled without
@@ -88,7 +91,7 @@ SO THAT  : I can see details more clearly while drawing.
 TYPE     : USER STORY US4.008 : ibrah825 : Complete
 NAME     : Paint interface update
 PRIORITY : 1
-ESTIMATE : N/A    ACTUAL : N/A
+ESTIMATE : 4 hours    ACTUAL : 6 hours
 AS A     : user
 I WANT   : A top toolbar with grouped tools, a separate Free draw section,
            scrollable shapes, colour presets and a custom colour menu.
@@ -100,7 +103,7 @@ SO THAT  : I can find and use the drawing controls more easily.
 TYPE     : USER STORY US4.009 : ibrah825 : Complete
 NAME     : Improved text editing
 PRIORITY : 1
-ESTIMATE : N/A    ACTUAL : N/A
+ESTIMATE : 4 hours    ACTUAL : 5 hours
 AS A     : user
 I WANT   : To click or drag to place a text box, type directly into it,
            resize it and reopen it for editing. The text toolbar should
@@ -111,7 +114,7 @@ SO THAT  : I can edit and format text directly on the canvas.
 TYPE     : USER STORY US4.010 : ibrah825 : Complete
 NAME     : Resize and rotate shapes
 PRIORITY : 1
-ESTIMATE : N/A    ACTUAL : N/A
+ESTIMATE : 2 hours    ACTUAL : 3 hours
 AS A     : user
 I WANT   : To resize shapes by dragging their selection handles and
            rotate them using a rotation handle. Holding Shift should
@@ -122,7 +125,7 @@ SO THAT  : I can adjust shapes after placing them.
 TYPE     : BUG BUG4.011 : ibrah825 : Complete
 NAME     : Erasing objects
 PRIORITY : 1
-ESTIMATE : N/A    ACTUAL : N/A
+ESTIMATE : 2 hours    ACTUAL : 3 hours
 ISSUE    : Erasing painted white over objects, so moving an object
            restored the erased parts. Erased areas should stay erased
            when objects are moved, copied, resized or rotated.
@@ -131,7 +134,7 @@ ISSUE    : Erasing painted white over objects, so moving an object
 TYPE     : BUG BUG4.012 : ibrah825 : Complete
 NAME     : Keyboard drawing fixes
 PRIORITY : 1
-ESTIMATE : N/A    ACTUAL : N/A
+ESTIMATE : 1 hour    ACTUAL : 2 hours
 ISSUE    : Holding Enter or Space on another control could accidentally
            trigger drawing after focus moved to the canvas. Switching
            windows could also leave an unfinished drawing active.
