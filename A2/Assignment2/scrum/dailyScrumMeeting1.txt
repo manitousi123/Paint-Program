@@ -142,3 +142,32 @@ Nov 12,2026
 	Obstacles I face: getting the select and drag to work, making the outline to work correctly for non-rectangular
 	                  shapes
 
+Nov 13,2026
+	What I did yesterday: Merged US4.001-US4.004, implemented copy/cut/paste and select/drag for US4.005,
+	                      and updated the backlogs.
+	What I will do today: Added dark mode to the extra features list.
+	Obstacles I face: Utilizing a different design pattern for my changes
+
+Nov 14,2026
+	What I did yesterday: Updated the extra features list.
+	What I will do today: Merged US4.007 (zoom controls) into master and updated pullRequests.txt.
+	Obstacles I face: fixing conflicts
+
+Nov 15,2026
+	What I did yesterday: Merged US4.007 and updated pullRequests.txt.
+	What I will do today: Merged US4.008, US4.009, US4.010, BUG4.011 and BUG4.012 into master, updated
+	                      pullRequests.txt, refactored the box shapes into BoxShape/BoxShapeTool with
+	                      DrawingStyle.applyTo, and added the README.
+	Obstacles I face: Testing and ensuring program still works after merging many changes.
+
+Nov 16,2026
+	What I did yesterday: Merged Belal's Sprint 4 branches, refactored the box shapes and added the README.
+	What I will do today: Updated sprintBacklog4.txt and extraFeatures.txt, and moved the README to the
+	                      repository root.
+	Obstacles I face: no obstacles
+
+Nov 17,2026
+	What I did yesterday: Updated the Sprint 4 backlog and extra features, and moved the README.
+	What I will do today: Make final updates so scrum files
+	Obstacles I face: No obstacles
+
