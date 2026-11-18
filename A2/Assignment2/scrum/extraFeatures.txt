@@ -88,7 +88,7 @@ Reference:
 FeatureName: New paint interface and tools
 
 Description:
-	A ribbon-style toolbar with icons for every tool. New tools: a fill bucket that
+	A ribbon-style toolbar with some tools use words for icons. New tools: a fill bucket that
 	fills an area with the current colour, a colour selector (dropper) that picks up a
 	colour from the drawing, and an eraser whose size follows the Width setting.
 
@@ -131,4 +131,3 @@ Reference:
 
 Possible features (to address accessibility):
 - color-blind selector
-- fix so that when in fullscreen we can actually draw with a decent sized canvas
