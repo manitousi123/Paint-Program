@@ -15,6 +15,7 @@ import java.util.Observer;
  * Drawing surface shared by mouse and keyboard input.
  * Redraws all the shapes when the model changes and passes mouse input to the current tool.
  * The drawing size is in un-zoomed pixels, the canvas on screen is that times the zoom.
+ * Centred growth can make drawing coordinates negative; saved shape coordinates stay unchanged.
  */
 public class PaintPanel extends Canvas implements Observer {
     /** Starting size of the paper before the window resizes it. */
@@ -32,6 +33,10 @@ public class PaintPanel extends Canvas implements Observer {
     private Shape transformOriginal, transformPreview;
     private double drawingWidth = INITIAL_SIZE;
     private double drawingHeight = INITIAL_SIZE;
+    /**
+     * Artwork coordinates at the paper's top-left.
+     * Canvas position = (artwork position - minimum) * zoom.
+     */
     private double drawingMinX, drawingMinY;
     private final ReadOnlyDoubleWrapper zoom = new ReadOnlyDoubleWrapper(1);
 
@@ -73,9 +78,11 @@ public class PaintPanel extends Canvas implements Observer {
     public Rectangle2D getDrawingBounds() {
         return new Rectangle2D(drawingMinX, drawingMinY, drawingWidth, drawingHeight);
     }
+    /** Converts unchanged artwork coordinates to pixels on this Canvas. */
     public Point2D drawingToCanvas(double x, double y) {
         return new Point2D((x - drawingMinX) * getZoom(), (y - drawingMinY) * getZoom());
     }
+    /** Reverses drawingToCanvas so tools receive artwork coordinates at any origin or zoom. */
     public Point2D canvasToDrawing(double x, double y) {
         return new Point2D(x / getZoom() + drawingMinX, y / getZoom() + drawingMinY);
     }

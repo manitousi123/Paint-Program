@@ -6,14 +6,14 @@ import javafx.geometry.Rectangle2D;
 /**
  * Strategy for one drawing mode.
  * Temporary previews belong to the tool, not the model.
- * The mouse and the keyboard controller both call these, points are already un-zoomed.
+ * The mouse and keyboard controller both call these methods with artwork coordinates.
  */
 public interface DrawingTool {
     default void mousePressed(Point point) {}
 
     default void mouseDragged(Point point) {}
 
-    /** End of the drag, this is where the tool adds its shape to the model. */
+    /** Ends the gesture. Shape tools save here; text waits for {@link TextTool#commit()}. */
     default void mouseReleased(Point point) {}
 
     default void drawPreview(GraphicsContext graphics) {}
@@ -21,9 +21,10 @@ public interface DrawingTool {
     /** Throw away the preview without changing the model. */
     default void cancel() {}
 
-    /** Called when the paper gets bigger. */
+    /** Supplies logical paper dimensions to tools that constrain input to the paper. */
     default void drawingAreaChanged(double width, double height) {}
 
+    /** Supplies the paper bounds, including its origin after centred growth. */
     default void drawingAreaChanged(Rectangle2D bounds) {
         drawingAreaChanged(bounds.getWidth(), bounds.getHeight());
     }

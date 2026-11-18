@@ -3,9 +3,9 @@
 FeatureName: Cut/Copy/Paste
 
 Description:
-	Users are able to cut shapes/lines, paste or copy them (if they want to duplicate).
-	We will utilize a central stock so when users cut, that element is removed from the stack,
-	if something is pasted, we will add in on top of the stack.
+	Copy stores a copy of the selected object in the app's clipboard. Cut also removes
+	the original from the drawing. Paste adds a new copy on top, shifted slightly
+	further down-right each time so repeated copies do not overlap exactly.
 
 
 Reference:
@@ -14,8 +14,10 @@ Reference:
 FeatureName: Undo/Redo/Clear
 
 Description:
-	Users are able to undo/redo actions. To address this we will create a stack
-	which keeps track of each drawing of a shape or line the user made.
+	PaintModel keeps two command stacks for Undo and Redo. Drawing and object edits
+	can be undone and redone. Clear removes the drawing and both history stacks,
+	so clearing cannot be undone. While editing text, Undo and Redo use TextArea's
+	typing history.
 
 
 Reference:
@@ -88,7 +90,7 @@ Reference:
 FeatureName: New paint interface and tools
 
 Description:
-	A ribbon-style toolbar with some tools use words for icons. A colour selector
+	A ribbon-style toolbar. Some tools use words instead of icons. A colour selector
 	(dropper) picks up a colour from the drawing.
 
 
@@ -108,9 +110,11 @@ Reference:
 FeatureName: Resize and rotate
 
 Description:
-	A selected shape gets a frame with handles. Drag the square handles to resize
-	(shift keeps the proportions on corners) and drag the round knob to rotate (shift
-	snaps to 15 degrees). Both can be undone.
+	Selected shapes other than lines and arrows get a frame with handles. Drag the
+	square handles to resize (shift keeps the proportions on corners) and drag the
+	round knob to rotate (shift snaps to 15 degrees). Lines and arrows have two
+	endpoint handles instead.
+	Resizing, rotation and endpoint changes can be undone.
 
 
 Reference:

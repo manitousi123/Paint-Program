@@ -5,7 +5,7 @@ import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
-/** Scrollable artwork with a separate cursor overlay. */
+/** Centres the paper and scrolls to the keyboard cursor, keeping artwork and overlays together. */
 public class CanvasViewport extends ScrollPane {
     private static final double PAPER_MARGIN = 16;
     /** Scroll when the keyboard cursor gets this close to the edge. */
@@ -42,6 +42,7 @@ public class CanvasViewport extends ScrollPane {
             double width = Math.floor(getViewportBounds().getWidth() - 2 * PAPER_MARGIN);
             double height = Math.floor(getViewportBounds().getHeight() - 2 * PAPER_MARGIN);
             if (width > 0 && height > 0) { panel.growDrawingArea(width, height); }
+            // Wait for the resized paper to be laid out before centring the view and cursor.
             Platform.runLater(() -> {
                 layout();
                 setHvalue(.5);
@@ -52,6 +53,7 @@ public class CanvasViewport extends ScrollPane {
         });
     }
 
+    /** Visible viewport centre in artwork coordinates, used to start the keyboard cursor. */
     private Point visibleCentre() {
         double width = getViewportBounds().getWidth(), height = getViewportBounds().getHeight();
         if (width <= 0 || height <= 0) {
@@ -65,6 +67,8 @@ public class CanvasViewport extends ScrollPane {
         Point2D point = panel.canvasToDrawing(local.getX(), local.getY());
         return new Point(point.getX(), point.getY());
     }
+
+    /** After layout, scrolls just enough to keep the focused keyboard cursor visible. */
     private void followCursor() {
         if (!panel.getKeyboardController().isEnabled() || !panel.isFocused()) { return; }
         Platform.runLater(() -> {

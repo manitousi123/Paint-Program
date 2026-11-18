@@ -14,12 +14,13 @@ import javafx.scene.text.TextFlow;
 
 /**
  * A saved text box, including its content, dimensions and formatting.
- * The text is drawn as an image that only gets redone when the zoom changes.
+ * TextFlow renders the saved text into a cached image, rebuilt when zoom or resize scale changes.
+ * Content, formatting and box changes create a new TextShape with its own cache.
  */
 public class TextShape implements Shape {
     /** Space between the box edge and the text. */
     public static final double PADDING = 4;
-    /** Don't render text smaller than this so it stays readable zoomed out. */
+    /** Lower bound on the cached image's resolution when zoomed out or resized small. */
     private static final double MIN_RENDER_SCALE = 0.25;
 
     private final Point position;
@@ -83,7 +84,7 @@ public class TextShape implements Shape {
             graphics.setFill(format.getBackground());
             graphics.fillRect(position.x, position.y, width, height);
         }
-        // render at the current zoom so the text isn't blurry
+        // Use the combined zoom and shape scale to keep the rendered text sharp.
         var transform = graphics.getTransform();
         double scale = Math.max(MIN_RENDER_SCALE, Math.max(Math.hypot(transform.getMxx(), transform.getMyx()),
                 Math.hypot(transform.getMxy(), transform.getMyy())));

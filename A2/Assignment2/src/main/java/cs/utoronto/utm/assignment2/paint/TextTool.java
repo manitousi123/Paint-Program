@@ -19,12 +19,15 @@ public class TextTool implements DrawingTool {
     private static final double DRAG_THRESHOLD = 6;
 
     private final PaintModel model;
+    /** Unsaved box shown by TextBoxEditor; commit() adds or replaces the saved artwork. */
     private final ObjectProperty<TextShape> draft = new SimpleObjectProperty<>();
     private final ObjectProperty<TextFormat> format = new SimpleObjectProperty<>(TextFormat.defaultFormat());
+    /** True while Text is the active tool, so its formatting bar should be visible. */
     private final BooleanProperty selected = new SimpleBooleanProperty();
+    /** True after box placement, while the TextArea accepts text edits. */
     private final BooleanProperty editing = new SimpleBooleanProperty();
     private final ObjectProperty<DrawingStyle> style = new SimpleObjectProperty<>(new DrawingStyle(Color.BLACK));
-    /** The shape being edited, null if it's a new box. */
+    /** Saved shape hidden during editing; commit replaces it and cancel reveals it. Null for a new box. */
     private Shape original;
     /** Put back on the text when it's saved, so rotated boxes stay that way. */
     private Affine draftTransform = new Affine();

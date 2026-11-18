@@ -56,46 +56,68 @@ public class SelectionOverlay extends Pane implements Observer {
     private ResizeHandle activeHandle;
 
     public SelectionOverlay(PaintModel model, PaintPanel panel) {
-        this.model = model; this.panel = panel;
+        this.model = model;
+        this.panel = panel;
         setId("selectionOverlay");
-        setManaged(false); setPickOnBounds(false); setFocusTraversable(true);
+        setManaged(false);
+        setPickOnBounds(false);
+        setFocusTraversable(true);
         frame.setManaged(false);
-        frame.setFill(Color.TRANSPARENT); frame.setStroke(HANDLE_COLOUR);
+        frame.setFill(Color.TRANSPARENT);
+        frame.setStroke(HANDLE_COLOUR);
         frame.getStrokeDashArray().setAll(4.0, 4.0);
         frame.setCursor(Cursor.MOVE);
-        stem.setManaged(false); stem.setMouseTransparent(true); stem.setStroke(HANDLE_COLOUR);
-        rotate.setId("shapeRotate"); rotate.setManaged(false);
-        rotate.setFill(Color.WHITE); rotate.setStroke(HANDLE_COLOUR); rotate.setCursor(Cursor.CROSSHAIR);
+        stem.setManaged(false);
+        stem.setMouseTransparent(true);
+        stem.setStroke(HANDLE_COLOUR);
+        rotate.setId("shapeRotate");
+        rotate.setManaged(false);
+        rotate.setFill(Color.WHITE);
+        rotate.setStroke(HANDLE_COLOUR);
+        rotate.setCursor(Cursor.CROSSHAIR);
         rotate.setAccessibleText("Rotate selected object; hold Shift to snap to 15 degrees");
         getChildren().addAll(frame, stem, rotate);
-        wire(frame, Drag.MOVE, null); wire(rotate, Drag.ROTATE, null);
+        wire(frame, Drag.MOVE, null);
+        wire(rotate, Drag.ROTATE, null);
         for (ResizeHandle h : ResizeHandle.values()) {
             Rectangle handle = new Rectangle(ResizeHandle.SIZE, ResizeHandle.SIZE, Color.WHITE);
-            handle.setId("shapeResize" + h.name()); handle.setManaged(false);
-            handle.setStroke(HANDLE_COLOUR); handle.setCursor(h.cursor);
+            handle.setId("shapeResize" + h.name());
+            handle.setManaged(false);
+            handle.setStroke(HANDLE_COLOUR);
+            handle.setCursor(h.cursor);
             handle.setAccessibleText("Resize selected object " + h.name());
-            handles[h.ordinal()] = handle; wire(handle, Drag.RESIZE, h); getChildren().add(handle);
+            handles[h.ordinal()] = handle;
+            wire(handle, Drag.RESIZE, h);
+            getChildren().add(handle);
         }
         endpointBody.setManaged(false);
         endpointBody.setId("lineSelectionBody");
-        endpointBody.setStroke(Color.TRANSPARENT); endpointBody.setStrokeWidth(12);
+        endpointBody.setStroke(Color.TRANSPARENT);
+        endpointBody.setStrokeWidth(12);
         endpointBody.setCursor(Cursor.MOVE);
-        wire(endpointBody, Drag.MOVE, null); getChildren().add(endpointBody);
+        wire(endpointBody, Drag.MOVE, null);
+        getChildren().add(endpointBody);
         for (int i = 0; i < endpoints.length; i++) {
             Rectangle handle = new Rectangle(ResizeHandle.SIZE, ResizeHandle.SIZE, Color.WHITE);
             handle.setId(i == 0 ? "lineEndpointStart" : "lineEndpointEnd");
             handle.setAccessibleText(i == 0 ? "Move line start" : "Move line end");
-            handle.setManaged(false); handle.setStroke(HANDLE_COLOUR); handle.setCursor(Cursor.MOVE);
+            handle.setManaged(false);
+            handle.setStroke(HANDLE_COLOUR);
+            handle.setCursor(Cursor.MOVE);
             endpoints[i] = handle;
             wire(handle, i == 0 ? Drag.ENDPOINT_START : Drag.ENDPOINT_END, null);
             getChildren().add(handle);
         }
         // Listen on the canvas too since it usually has focus. Mac delete key is BACK_SPACE.
         EventHandler<KeyEvent> keys = event -> {
-            if (event.getCode() == KeyCode.ESCAPE && original != null) { cancel(); panel.requestFocus(); event.consume(); }
-            else if ((event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE)
+            if (event.getCode() == KeyCode.ESCAPE && original != null) {
+                cancel();
+                panel.requestFocus();
+                event.consume();
+            } else if ((event.getCode() == KeyCode.DELETE || event.getCode() == KeyCode.BACK_SPACE)
                     && original == null && model.getSelected() != null) {
-                model.removeShape(model.getSelected()); event.consume();
+                model.removeShape(model.getSelected());
+                event.consume();
             }
         };
         setOnKeyPressed(keys);
@@ -125,28 +147,40 @@ public class SelectionOverlay extends Pane implements Observer {
                 Point2D p = pointer(event);
                 panel.startDrawing(new Point(p.getX(), p.getY()));
                 panel.finishDrawing(new Point(p.getX(), p.getY()));
-                event.consume(); return;
+                event.consume();
+                return;
             }
             panel.getKeyboardController().cancelStroke();
-            requestFocus(); original = model.getSelected(); preview = original;
-            drag = kind; activeHandle = handle; start = pointer(event); event.consume();
+            requestFocus();
+            original = model.getSelected();
+            preview = original;
+            drag = kind;
+            activeHandle = handle;
+            start = pointer(event);
+            event.consume();
         });
         control.setOnMouseDragged(event -> {
             if (original == null) { return; }
             preview = transform(pointer(event), event.isShiftDown());
-            panel.previewTransform(original, preview); refresh(); event.consume();
+            panel.previewTransform(original, preview);
+            refresh();
+            event.consume();
         });
         control.setOnMouseReleased(event -> {
             if (original == null || event.getButton() != MouseButton.PRIMARY) { return; }
             Shape before = original;
             Shape after = transform(pointer(event), event.isShiftDown());
-            original = null; preview = null;
+            original = null;
+            preview = null;
             panel.previewTransform(null, null);
             if (after != before) { model.replaceShape(before, after); }
-            refresh(); panel.requestFocus(); event.consume();
+            refresh();
+            panel.requestFocus();
+            event.consume();
         });
     }
 
+    /** Mouse position in artwork coordinates, independent of canvas origin and zoom. */
     private Point2D pointer(MouseEvent event) {
         Point2D local = panel.sceneToLocal(event.getSceneX(), event.getSceneY());
         return panel.canvasToDrawing(local.getX(), local.getY());
@@ -155,6 +189,7 @@ public class SelectionOverlay extends Pane implements Observer {
     /**
      * The original shape with the drag applied. Resize is done in the shape's own
      * coordinates so a rotated shape stretches along its own sides.
+     * Both point and start arrive in artwork coordinates.
      */
     private Shape transform(Point2D point, boolean snap) {
         if (point.distance(start) < DRAG_THRESHOLD) { return original; }
@@ -176,7 +211,8 @@ public class SelectionOverlay extends Pane implements Observer {
                     transform.prepend(new Rotate(angle, centre.getX(), centre.getY()));
                 }
                 case RESIZE -> {
-                    // scale from the opposite edge so that edge stays put
+                    // Convert both pointer positions into the source shape's coordinates.
+                    // Scale around the opposite edge so that edge stays fixed.
                     Point2D local = transform.inverseTransform(point);
                     Point2D pressed = transform.inverseTransform(start);
                     int hx = activeHandle.dx, hy = activeHandle.dy;
@@ -197,7 +233,10 @@ public class SelectionOverlay extends Pane implements Observer {
         return source instanceof EditableLine line ? line : null;
     }
 
-    /** Moves the chosen endpoint while keeping the other endpoint fixed. */
+    /**
+     * Moves one endpoint by the pointer's artwork-coordinate displacement, then converts
+     * it back into the source line's coordinates. The other endpoint and saved transform stay fixed.
+     */
     private Shape editEndpoint(Point2D point, int endpoint) {
         EditableLine line = lineSource(original);
         if (line == null) { return original; }
@@ -214,8 +253,10 @@ public class SelectionOverlay extends Pane implements Observer {
     }
 
     public void cancel() {
-        original = null; preview = null;
-        panel.previewTransform(null, null); refresh();
+        original = null;
+        preview = null;
+        panel.previewTransform(null, null);
+        refresh();
     }
 
     /** Moves the frame and handles to the selected shape, or hides them if nothing is selected. */
@@ -227,7 +268,9 @@ public class SelectionOverlay extends Pane implements Observer {
         if (!visible) { return; }
         EditableLine line = lineSource(selected);
         boolean endpointControls = line != null;
-        frame.setVisible(!endpointControls); stem.setVisible(!endpointControls); rotate.setVisible(!endpointControls);
+        frame.setVisible(!endpointControls);
+        stem.setVisible(!endpointControls);
+        rotate.setVisible(!endpointControls);
         for (Rectangle handle : handles) { handle.setVisible(!endpointControls); }
         endpointBody.setVisible(endpointControls);
         for (Rectangle handle : endpoints) { handle.setVisible(endpointControls); }
@@ -241,8 +284,10 @@ public class SelectionOverlay extends Pane implements Observer {
                 endpoints[i].setX(screen[i].getX() - ResizeHandle.SIZE / 2);
                 endpoints[i].setY(screen[i].getY() - ResizeHandle.SIZE / 2);
             }
-            endpointBody.setStartX(screen[0].getX()); endpointBody.setStartY(screen[0].getY());
-            endpointBody.setEndX(screen[1].getX()); endpointBody.setEndY(screen[1].getY());
+            endpointBody.setStartX(screen[0].getX());
+            endpointBody.setStartY(screen[0].getY());
+            endpointBody.setEndX(screen[1].getX());
+            endpointBody.setEndY(screen[1].getY());
             return;
         }
         Bounds b = TransformedShape.selectionBounds(selected);
@@ -260,10 +305,15 @@ public class SelectionOverlay extends Pane implements Observer {
         Point2D centre = screenPosition(transform, b, 0, 0);
         Point2D direction = top.subtract(centre).normalize();
         Point2D knob = top.add(direction.multiply(ROTATE_KNOB_OFFSET));
-        stem.setStartX(top.getX()); stem.setStartY(top.getY());
-        stem.setEndX(knob.getX()); stem.setEndY(knob.getY());
-        rotate.setCenterX(knob.getX()); rotate.setCenterY(knob.getY());
+        stem.setStartX(top.getX());
+        stem.setStartY(top.getY());
+        stem.setEndX(knob.getX());
+        stem.setEndY(knob.getY());
+        rotate.setCenterX(knob.getX());
+        rotate.setCenterY(knob.getY());
     }
+
+    /** Maps a source-shape handle through its transform, then through the canvas origin and zoom. */
     private Point2D screenPosition(Affine transform, Bounds b, int x, int y) {
         Point2D point = transform.transform(b.getMinX() + (x + 1) * b.getWidth() / 2,
                 b.getMinY() + (y + 1) * b.getHeight() / 2);

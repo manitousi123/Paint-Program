@@ -100,8 +100,10 @@ public class TextBoxEditor extends Pane {
         Platform.runLater(() -> { if (tool.isEditing()) { area.requestFocus(); } });
     }
 
+    /** Updates the live editor from the draft, keeping native typing history within each session. */
     private void refresh() {
         resize(panel.getDrawingWidth(), panel.getDrawingHeight());
+        // Apply the box's saved transform before the paper origin and zoom.
         Affine transform = new Affine();
         transform.appendScale(panel.getZoom(), panel.getZoom());
         transform.appendTranslation(-panel.getDrawingBounds().getMinX(), -panel.getDrawingBounds().getMinY());
@@ -111,6 +113,8 @@ public class TextBoxEditor extends Pane {
         setVisible(draft != null);
         updating = true;
         String text = draft == null ? "" : draft.getText();
+        // Preserve the caret and Undo while typing. Ending a session resets history,
+        // even if the text is already empty, so it cannot carry over to another box.
         if (draft == null || !area.getText().equals(text)) {
             area.setText(text);
             area.positionCaret(text.length());
